@@ -17,10 +17,13 @@ SRC, OUT = sys.argv[1:3]
 SIZE = {'R1': ('008004', '0201'), '02': ('01005', '0402'), '03': ('0201', '0603'), '05': ('0402', '1005'), '10': ('0603', '1608'), '21': ('0805', '2012'),
         '31': ('1206', '3216'), '32': ('1210', '3225'), '42': ('1808', '4520'), '43': ('1812', '4532'), '55': ('2220', '5750'),
         'L5': ('0204', '0510'), 'L6': ('0304', '0610'), '01': ('0306', '0816'), '19': ('0503', '1209')}
-DIEL = {'C': 'C0G', 'G': 'X8G', 'A': 'X5R', 'X': 'X6S', 'W': 'X6T', 'B': 'X7R', 'K': 'JIS-B', 'Y': 'X7R(S)', 'Z': 'X7S', 'F': 'X7T', 'M': 'Y5V', 'E': 'X8M', 'J': 'X8L'}
+# MLCC_2512.pdf 6쪽 DIELECTRIC CODE. D(X8R)는 MLCC_Automotive_2512.pdf 4쪽
+DIEL = {'C': 'C0G', 'G': 'X8G', 'A': 'X5R', 'X': 'X6S', 'W': 'X6T', 'B': 'X7R', 'K': 'X7R(S)', 'Y': 'X7S', 'Z': 'X7T', 'F': 'Y5V', 'M': 'X8M', 'E': 'X8L', 'J': 'JIS-B', 'D': 'X8R'}
 TOL = {'N': '±0.03pF', 'A': '±0.05pF', 'B': '±0.1pF', 'C': '±0.25pF', 'D': '±0.5pF', 'G': '±2%', 'J': '±5%', 'K': '±10%', 'M': '±20%', 'Z': '-20~+80%'}
 VOLT = {'S': '2.5', 'R': '4', 'Q': '6.3', 'P': '10', 'O': '16', 'A': '25', 'L': '35', 'B': '50', 'C': '100', 'D': '200', 'E': '250', 'F': '350',
         'G': '500', 'H': '630', 'I': '1000', 'J': '2000', 'K': '3000'}
+# 자동차 카탈로그(MLCC_Automotive_2512.pdf 5쪽)에만 정의된 전압 코드. 품번의 제품 코드가 자동차용(P·I)일 때만 쓴다
+VOLT_AUTO = {'T': '75', 'X': '1250', 'V': '1500'}
 
 
 def cap(code):
@@ -65,6 +68,8 @@ for pn in parts:
         sp['tolerance'] = t
     if vc in VOLT:
         sp['voltage'] = VOLT[vc] + 'V'
+    elif vc in VOLT_AUTO and len(pn) > 12 and pn[12] in 'PI':
+        sp['voltage'] = VOLT_AUTO[vc] + 'V'
     rows.append({'domain': 'Capacitor', 'agent': 'private:samsung-list-download', 'vendor': 'Samsung_EM', 'doc': 'Capacitor/Samsung_EM/Samsung_EM_Product_Search_MLCC_List',
                  'page': None, 'level': '부품번호', 'series': 'CL' + sz + (' (' + SIZE[sz][0] + '/' + SIZE[sz][1] + ')' if sz in SIZE else ''), 'part_number': pn, 'type': 'MLCC',
                  'specs': sp, 'note': '품번 코드 해독(삼성전기 MLCC 카탈로그 6~8쪽). 해독표에 없는 코드는 비움', 'verify': '품번 해독'})

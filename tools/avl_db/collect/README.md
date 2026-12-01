@@ -41,4 +41,11 @@ python derive_rohm_panasonic_pn.py <final_rows.json.gz> <출력 final_rows.json.
 
 `derive_walsin_pn.py`는 Walsin 카탈로그에서 형명 없이 풀었던 사양 조합 칸에 문서의 주문 코드(How To Order) 규칙으로 부품번호를 조립해 채운다(DEC-21, 원문 대조 `주문 코드 조합`). 허용오차가 여럿인 칸은 허용오차마다 한 행, 문서의 코드표에 없는 값(예: 1825 크기 코드)은 만들지 않고 비고에 사유를 적는다. 규칙·근거·검증은 [docs/15](../../../docs/15_AVL_수집경로_조사.md) 11장이다.
 
+```bash
+python fill_blanks.py <final_rows.json.gz> <출력 final_rows.json.gz> --te <Connectors_excel.zip> --onsemi <onsemi.json> --patch <patch.json> ... --docs <final_docs.json.gz> <출력 final_docs.json> --report 보고서.txt
+python derive_placeholder_pn.py <위 출력> <출력 final_rows.json.gz> --r13 <R13 폴더> --docs <final_docs.json> <출력> --report 보고서.txt
+```
+
+`fill_blanks.py`는 빈 부품번호·핵심값을 확보 자료로 채운다(DEC-22). PDF를 다시 읽어 만든 패치는 `AVL_DB/_private/patches/`(01~07, 비공개)에 있고 패치의 행 번호는 `merged/final_rows.pre_fill.json.gz` 기준이라 그 파일에만 적용한다. 마지막에도 빈 핵심 칸에는 `— 해당 없음`·`— 문서에 없음`을 적는다. `derive_placeholder_pn.py`는 Coilcraft `_`·TDK `#` 빈자리를 문서 각주의 코드로 채운다. `extract_samsung_mlcc.py`의 유전체 해독표는 2026-11-30에 고쳤다(이전 판은 `K`부터 한 칸씩 밀렸다). 결과는 [docs/15](../../../docs/15_AVL_수집경로_조사.md) 12장이다.
+
 `merge_extras.py`의 출력 폴더에 `avl_schema.py`를 복사해 두고 `build_data_avl.py`·`build_xlsx.py`를 그 폴더로 실행한다(두 스크립트는 같은 폴더의 `extras_docs.json`을 읽어 PDF가 아닌 출처의 제목·기준일을 쓴다).
