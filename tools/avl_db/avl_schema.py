@@ -54,6 +54,7 @@ VENDORS = {
     'Molex': ('Molex', 'Molex'),
     'Hirose': ('Hirose Electric (HRS)', 'Hirose Electric (HRS)'),
     'Yeonho': ('Yeonho Electronics', 'Yeonho Electronics'),
+    'JST': ('JST', 'JST'),
 }
 
 COMMON = {

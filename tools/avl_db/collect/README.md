@@ -48,4 +48,10 @@ python derive_placeholder_pn.py <위 출력> <출력 final_rows.json.gz> --r13 <
 
 `fill_blanks.py`는 빈 부품번호·핵심값을 확보 자료로 채운다(DEC-22). PDF를 다시 읽어 만든 패치는 `AVL_DB/_private/patches/`(01~07, 비공개)에 있고 패치의 행 번호는 `merged/final_rows.pre_fill.json.gz` 기준이라 그 파일에만 적용한다. 마지막에도 빈 핵심 칸에는 `— 해당 없음`·`— 문서에 없음`을 적는다. `derive_placeholder_pn.py`는 Coilcraft `_`·TDK `#` 빈자리를 문서 각주의 코드로 채운다. `extract_samsung_mlcc.py`의 유전체 해독표는 2026-11-30에 고쳤다(이전 판은 `K`부터 한 칸씩 밀렸다). 결과는 [docs/15](../../../docs/15_AVL_수집경로_조사.md) 12장이다.
 
+```bash
+python supplement_r3.py <final_rows.json.gz> <출력 final_rows.json.gz> --parts <새 행 json> ... --r14 references/R14_Vendor_Guides_Supplement --docs <final_docs> <출력> --extras-docs <extras_docs> <출력> --report 보고서.txt
+```
+
+`supplement_r3.py`는 3차 보완(DEC-23)이다. 삼성전기 `…#` 형명을 제품 검색 목록의 14자리 형명에 합치고, 코드표가 없는 빈자리(STM32 `x`·`(4-6)`, MPS `xxxx`)는 비고 앞에 `형명 미특정`을 적는다. `--parts`로 받은 새 행(Coilcraft 데이터시트, JST·연호전자 카탈로그. 별도 대조와 독립 검증을 거친 것, 비공개 `AVL_DB/_private/extras/r3/`)을 넣으면서 Coilcraft 형명 끝의 `_`를 각주의 허용오차·포장 코드로 펼치고, 이미 있는 형명은 넣지 않으며, Coilcraft AEC 브로슈어의 값 없는 시리즈 행을 같은 시리즈 형명 행으로 대체한다. 새 PDF는 R14 폴더에 두고 문서 키는 `R14/…`다. 결과는 [docs/15](../../../docs/15_AVL_수집경로_조사.md) 13장이다.
+
 `merge_extras.py`의 출력 폴더에 `avl_schema.py`를 복사해 두고 `build_data_avl.py`·`build_xlsx.py`를 그 폴더로 실행한다(두 스크립트는 같은 폴더의 `extras_docs.json`을 읽어 PDF가 아닌 출처의 제목·기준일을 쓴다).

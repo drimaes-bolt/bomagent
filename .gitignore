@@ -12,6 +12,8 @@ Desktop.ini
 
 # 제조사 카탈로그·셀렉션 가이드 PDF(R13): 제조사 저작물이라 공개 저장소에 올리지 않는다. 수집 목록(manifest)만 추적한다
 references/R13_Vendor_Guides/**/*.pdf
+# R14(2026-12-02 3차 보완에서 받은 제조사 데이터시트·카탈로그 PDF)도 같다
+references/R14_Vendor_Guides_Supplement/**/*.pdf
 
 # 파이썬 캐시
 __pycache__/

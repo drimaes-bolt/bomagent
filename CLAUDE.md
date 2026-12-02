@@ -64,9 +64,9 @@ Drimaes_BOM_Agent_Plan/
 ├─ docs/                기획 본문 01~15. 결정·미결은 11, 용어는 12, 화면 목록은 13, 2026-11-23 부서 기능 확장 검토는 14, AVL 제품 데이터 수집 경로 조사는 15
 ├─ briefing/            설명자료·시연 목업·기획 현황판 산출 위치. index.html은 현재 기준 목업과 항상 같다(9.1)
 ├─ tools/               기획 현황판 생성 스크립트(build_plan_board.py)와 화면 틀(plan_board_template.html), AVL DB 변환 스크립트(avl_db/)
-├─ AVL_DB/              AVL·공급 제품 엑셀 12개(AVL_List.xlsx, AVL_Parts_<도메인>.xlsx, 개별 제품 단위 52,154행)와 원천 데이터(_source/, gzip·zip). _private/는 2차 확장분(195,288행, 주문 코드 조립·빈칸 채우기 포함)의 비공개 백데이터(git 제외, 9.4). 목업 DATA.avl의 원본이고 거래처 카탈로그 화면의 제품 표다. 제품에는 ERP 코드를 붙이지 않는다(DEC-19)
+├─ AVL_DB/              AVL·공급 제품 엑셀 12개(AVL_List.xlsx, AVL_Parts_<도메인>.xlsx, 개별 제품 단위 52,154행)와 원천 데이터(_source/, gzip·zip). _private/는 2차 확장분(198,462행, 주문 코드 조립·빈칸 채우기·3차 보완 포함)의 비공개 백데이터(git 제외, 9.4). 목업 DATA.avl의 원본이고 거래처 카탈로그 화면의 제품 표다. 제품에는 ERP 코드를 붙이지 않는다(DEC-19)
 ├─ DA_UI_hallmark/      사내 웹 디자인 규칙 v1.0. 배포 원본이라 고치지 않는다
-├─ references/          근거 자료 사본(R01~R12), 제조사 가이드 PDF(R13, PDF는 git 제외)와 samples/. 들인 뒤에는 고치지 않는다
+├─ references/          근거 자료 사본(R01~R12), 제조사 가이드 PDF(R13)·3차 보완 PDF(R14, 둘 다 PDF는 git 제외)와 samples/. 들인 뒤에는 고치지 않는다
 ├─ SS_SKPRT_EBOM.xlsx   시연용 E-BOM 입력(KK16). 목업 연구소 화면에서 고르는 파일
 ├─ SS_SKPRT_MBOM.xlsx   시연용 M-BOM(KK16 M-BOM 1차, [가상]). 목업에 내장된 변환 결과의 원본
 ├─ Inventory.xlsx       통합 재고(테스트용 더미). 원재료 1,048품목. 2026-11-23 수량 조정. 목업 재고의 원본
@@ -169,7 +169,7 @@ cp briefing/<기준판>.html briefing/index.html && cmp briefing/<기준판>.htm
 - 커밋 메시지는 한국어로 첫 줄에 무엇을 바꿨는지 쓴다. 문서 변경 이력(8.5)을 먼저 고친 뒤 커밋한다.
 - 커밋 전에 `references/`(사본)와 `DA_UI_hallmark/`(배포 원본) 안의 파일이 바뀌지 않았는지 `git status`로 확인한다. 의도한 변경이 아니면 되돌린다.
 - `.claude/settings.local.json`은 커밋하지 않는다(`.gitignore`).
-- `references/R13_Vendor_Guides/`의 PDF는 제조사 저작물이고 이 저장소는 공개라서 `.gitignore`로 뺐다(2026-11-27). 목록(`manifest.csv`·`coverage.csv`)과 README만 커밋한다. PDF를 올리려면 사용자에게 먼저 확인한다.
+- `references/R13_Vendor_Guides/`·`references/R14_Vendor_Guides_Supplement/`의 PDF는 제조사 저작물이고 이 저장소는 공개라서 `.gitignore`로 뺐다(2026-11-27, R14는 2026-12-02). 목록(`manifest.csv`·`coverage.csv`)과 README만 커밋한다. PDF를 올리려면 사용자에게 먼저 확인한다.
 - 제조사가 홍보 목적으로 공개한 자료에서 옮긴 제품 리스트(`AVL_DB/`의 엑셀, `_source/`, 목업 `DATA.avl`)는 공개 저장소에 올려도 된다(2026-11-27 사용자 확인). 원본 PDF는 올리지 않는다.
 
 ### 9.3 뿌리 원칙을 지우지 않는다 (2026-11-24 지시)
