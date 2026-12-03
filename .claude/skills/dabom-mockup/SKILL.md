@@ -1,6 +1,6 @@
 ---
 name: dabom-mockup
-description: 다봄 시연 목업(briefing/DaBOM_avl_20261127.html 등 단일 HTML)을 읽거나 고칠 때, 목업에 새 화면·기능·미리보기 화면을 넣을 때 쓴다. 파일 구조, 코드 위치, 1MB 넘는 데이터 줄 주의, 화면 추가 절차, 판 관리 규칙을 담았다.
+description: 다봄 시연 목업(briefing/DaBOM_recommend_20261203.html 등 단일 HTML)을 읽거나 고칠 때, 목업에 새 화면·기능·미리보기 화면을 넣을 때 쓴다. 파일 구조, 코드 위치, 1MB 넘는 데이터 줄 주의, 화면 추가 절차, 판 관리 규칙을 담았다.
 ---
 
 # 다봄 시연 목업 수정 가이드
@@ -11,10 +11,11 @@ description: 다봄 시연 목업(briefing/DaBOM_avl_20261127.html 등 단일 HT
 
 | 파일 | 성격 |
 |---|---|
-| `briefing/DaBOM_avl_20261127.html` | **현재 기준 판(AVL 판).** 뿌리 판을 복사해 `DATA.avl`(AVL 제조사와 개별 제품 198,462행, HTML 약 23MB, gzip 2.8MB)과 기준정보 동작 화면 `mdm/avl`을 더했다. 거래처 카탈로그 `mp/catalog`(카탈로그 제품 탭)와 연구소 검색 `rnd/search`(거래처 카탈로그 탭)도 같은 제품 표(`avlBrowser`)를 쓴다. 옛 [가상] `DATA.catalog`는 없앴다. 코드는 3장 아래 "AVL 판에서 더한 장치"에 정리했다. 근거 DEC-19, MDM-10, MAT-14 |
+| `briefing/DaBOM_recommend_20261203.html` | **현재 기준 판(추천 판).** AVL 판을 복사해 M-BOM 변환에 거래처 카탈로그(AVL) 추천을 넣었다. `DATA.mbom.cat`(재고 없는 신규 발번·보류 행과 재고 0 사용 이력 행마다 후보 최대 5건, `tools/avl_db/match_mbom.py` 결과)과 비고 `[S0-카탈로그]`, 연구소 검토 표의 '카탈로그 추천' 열과 고르는 창(후보 · 해당 없음), 맞추기 막대의 '거래처 카탈로그 후보' 칸, 자재/구매 신규 품목·견적 목록 연결. 코드는 3장 아래 "추천 판에서 더한 장치". 근거 DEC-24 [제안], MAT-15 |
+| `briefing/DaBOM_avl_20261127.html` | 이전 기준 판(AVL 판). 고치지 않는다. 뿌리 판을 복사해 `DATA.avl`(AVL 제조사와 개별 제품 198,462행, HTML 약 23MB, gzip 2.8MB)과 기준정보 동작 화면 `mdm/avl`을 더했다. 거래처 카탈로그 `mp/catalog`(카탈로그 제품 탭)와 연구소 검색 `rnd/search`(거래처 카탈로그 탭)도 같은 제품 표(`avlBrowser`)를 쓴다. 옛 [가상] `DATA.catalog`는 없앴다. 코드는 3장 아래 "AVL 판에서 더한 장치"에 정리했다. 근거 DEC-19, MDM-10, MAT-14 |
 | `briefing/DaBOM_root_20261124.html` | 이전 기준 판(뿌리 판). 진입 화면에 "시작도 뿌리도 BOM이다"와 뿌리·줄기·가지 지도(`BOM_ROOT`·`TRUNK`·`renderLanding`), 미리보기 화면의 `FUT_BOM` 띠. 근거 DEC-18. 고치지 않는다 |
 | `briefing/DaBOM_expand_20261123.html` | 그 이전 판(확장 판). taste-skill 판을 복사해 재고(Inventory.xlsx)·사용 이력·분류 필터·거래처 카탈로그·미리보기 부서(생산기술·회계·품질·기준정보)를 더했다. 근거 docs/14. 고치지 않는다 |
-| `briefing/index.html` | **현재 기준 판의 사본.** 기준 판과 항상 바이트 단위로 같게 유지한다(아래 판 관리). 2026-11-02 생성, 2026-11-23 확장 판으로, 2026-11-24 뿌리 판으로, 2026-11-27 AVL 판으로 교체 |
+| `briefing/index.html` | **현재 기준 판의 사본.** 기준 판과 항상 바이트 단위로 같게 유지한다(아래 판 관리). 2026-11-02 생성, 2026-11-23 확장 판으로, 2026-11-24 뿌리 판으로, 2026-11-27 AVL 판으로, 2026-12-03 추천 판으로 교체 |
 | `briefing/DaBOM_taste_skill_20261021.html` | 더 이전 기준 판. taste-skill 규칙으로 화면 구성을 다시 정한 판. 고치지 않는다 |
 | `briefing/DaBOM_20261020.html` | 그 이전 판(v0.1.1). 고치지 않는다 |
 | `briefing/DaBOM_plan_board_20261123.html` | 목업이 아니라 기획 현황판. `tools/build_plan_board.py`가 docs/에서 만든다. 목업 진입 화면 아래 안내문에서 링크한다 |
@@ -38,14 +39,14 @@ cp briefing/<기준판>.html briefing/index.html && cmp briefing/<기준판>.htm
 줄 번호는 수정하면 밀린다. 위치는 아래 명령으로 다시 뽑는다. `-o`로 일치 부분만 출력하므로 데이터 줄이 통째로 나오지 않는다.
 
 ```bash
-grep -n -oE "^(const|let|function|class) [A-Za-z_\$][A-Za-z0-9_\$]*|^PAGES\['[^']+'\]" briefing/DaBOM_avl_20261127.html
+grep -n -oE "^(const|let|function|class) [A-Za-z_\$][A-Za-z0-9_\$]*|^PAGES\['[^']+'\]" briefing/DaBOM_recommend_20261203.html
 ```
 
-| 영역 | 위치(AVL 판, 2026-11-27 기준) | 내용 |
+| 영역 | 위치(AVL 판, 2026-11-27 기준. 추천 판은 머리 주석·CSS가 늘어 데이터 줄이 913줄이다) | 내용 |
 |---|---|---|
 | `<style>` | 10~829줄 | `:root` 색 토큰(회사 8색 + 무채색), 셸·시트·그리드·반응형 |
 | 머리 주석 | 832~862줄 | 판 설명, 다른 PC 시연 방법, 화면 주소 규칙 |
-| `const DATA = {...}` | **870줄 한 줄, 약 1,520만 자**(AVL 판. 뿌리 판은 836줄·약 112만 자, 확장 판은 791줄, taste-skill 판은 738줄) | 내장 데이터(3장). 절대 통째로 읽지 않는다 |
+| `const DATA = {...}` | **913줄 한 줄, 약 2,245만 자**(추천 판. AVL 판은 871줄, 뿌리 판은 836줄·약 112만 자, 확장 판은 791줄, taste-skill 판은 738줄) | 내장 데이터(3장). 절대 통째로 읽지 않는다 |
 | 공통 스크립트 | `const $`부터 | 유틸, `ACT`(클릭 동작 표), `PAGES`(화면 등록 표), `ICONS`, `Tip`(설명 풍선), `XGrid`(엑셀형 표), xlsx 읽기(`DecompressionStream`), `INV`·`INB`(재고·입고 색인), `PRODUCTS`·`PROD`, `S`(전역 상태), `DEPT`, `FUT_DEPT`, 주소 처리(`routeFromHash`·`setHash`·`go`·`render`), `renderShell`·`renderSide`·`renderPage`·`futurePage`, 상단 검색(`gsFind`), 진입 화면(`BOM_ROOT`·`TRUNK`·`renderLanding`) |
 | `const TIPS` | 공통 뒤 | 설명 풍선 사전. 항목 형식 `{ t 제목, w 존재 이유, h 실무 쓰임, r 근거, ph 단계, id 기능 ID }` |
 | `const FUT` | `TIPS` 뒤 | 미리보기 화면 정의. `{ what, why, later, prep, refs, mock: { cols: [[이름, 폭]...], rows } }` |
@@ -59,7 +60,7 @@ grep -n -oE "^(const|let|function|class) [A-Za-z_\$][A-Za-z0-9_\$]*|^PAGES\['[^'
 | 키 | 내용 | 출처 |
 |---|---|---|
 | `ebom` | KK16 E-BOM(시트 `DMC_SKPRT_MAIN_V20`, 131행) | `SS_SKPRT_EBOM.xlsx` |
-| `mbom` | KK16 M-BOM 1차(22열, 모품번 2, 131행), 셀 표시·비고, `followS1`(행 번호별 다음 개정 값: 확인 요청 회신·NC 처리 등 55행) | `SS_SKPRT_MBOM.xlsx`, KK16 샘플 [가상] |
+| `mbom` | KK16 M-BOM 1차(22열, 모품번 2, 131행), 셀 표시·비고, `followS1`(행 번호별 다음 개정 값: 확인 요청 회신·NC 처리 등 55행). 추천 판은 `cat`(키 = 행 번호 0부터. `mode:'pick'`, `kind`는 `new`·`hold`·`reuse0`, 후보 `c[]`(v·pn·series·type·lv·lvt·chk·need·sum·doc·ver·own)·`rec`(0이면 1순위가 다봄 추천)·`want`·`pool`·`none`, 재고 0 사용 이력 행은 `buy`(같은 형명이 카탈로그에 있는 재구매 경로)도 가진다)를 더했다 | `SS_SKPRT_MBOM.xlsx`, KK16 샘플 [가상]. `cat`은 `match_mbom.py` → `apply_mbom_catalog.py` |
 | `products` | KK13·KK14·KK15의 M-BOM 개정들, E-BOM, 개정 이력, ERP 코드 발번 내역 | `references/samples/KK13~15` [가상] |
 | `e51k` | E51K ERP BOM(19열, 309행) | `references/samples/E51K_IVI_BOM(Amaranth-물류공통).xlsx` |
 | `inventory` | 1,394행 = 재고 목록 1,048(`src:'INV'`, Inventory.xlsx) + 재고 목록 밖 사용 이력 346(`src`=KK13·KK14·KK15·E51K). 행 배열 18칸: 품번·품명·규격·계정·제조업체·추정(mi)·단가·수량·할당·사용 모델·MSL·주거래처·라이프사이클·출처(src)·구분(org: 실제·가상·BOM)·속성(a: c 분류, t 세부유형, s 크기, v 값, tl 허용오차, vr 정격전압, dl 유전체, th 두께)·MOQ·사용 이력(hist: k zero·bom, st 재구매 가능·확인 필요, why) | Inventory.xlsx(수량·규격) + 기존 목업 [가상] 단가·할당·거래처 + PartHistory.xlsx |
@@ -69,11 +70,11 @@ grep -n -oE "^(const|let|function|class) [A-Za-z_\$][A-Za-z0-9_\$]*|^PAGES\['[^'
 | `inbound` | 입고 예정 42건 | [가상] |
 | `kk16codes` | KK16 ERP 코드 발번 내역 130행 | KK16 샘플 [가상] |
 
-데이터를 바꿀 때는 줄을 손으로 고치지 않는다. Python으로 데이터 줄(AVL 판 870줄)의 `const DATA = ` 뒤 JSON을 읽어 고친 뒤 `json.dumps(d, ensure_ascii=False, separators=(',', ':'))`로 다시 써 넣는다. 스크립트는 scratchpad에 두고, 쓰기 전에 원본을 백업한다.
+데이터를 바꿀 때는 줄을 손으로 고치지 않는다. Python으로 데이터 줄(추천 판 913줄, AVL 판 871줄)의 `const DATA = ` 뒤 JSON을 읽어 고친 뒤 `json.dumps(d, ensure_ascii=False, separators=(',', ':'))`로 다시 써 넣는다. 스크립트는 scratchpad에 두고, 쓰기 전에 원본을 백업한다.
 
 ## 4. 읽기·검색 요령
 
-- `Read`는 `offset`·`limit`로 데이터 줄(AVL 판 870줄)을 범위에 넣지 않는다.
+- `Read`는 `offset`·`limit`로 데이터 줄(추천 판 913줄, AVL 판 871줄)을 범위에 넣지 않는다.
 - 검색은 `Grep`에 함수명·키 수준으로 좁힌 패턴을 쓰거나, Bash에서 `awk 'NR!=870' 파일 | grep -n 패턴`으로 데이터 줄을 뺀다. 결과 줄 번호는 데이터 줄 이후부터 1씩 작게 나오므로 주의한다. 데이터 줄 번호는 `grep -n -m1 '^const DATA = ' 파일 | cut -c1-20`으로 먼저 확인한다.
 - `Edit`은 앱 코드 부분의 고유 문자열로 한다. 데이터 줄 안의 문자열을 `old_string`으로 쓰지 않는다.
 
@@ -117,7 +118,19 @@ AVL 판에서 더한 장치(`AVL` 앞부분 위치는 2장 명령으로 찾는�
 | 성능(19만 행) | `avlGrid`가 받은 행을 `AVLB.rows`에 보관해 쪽 이동·정렬·방향·쪽당 행 수는 필터 계산 없이 표만 다시 그린다(0.05초 안쪽). 분류·제조사 체크는 필터 개수를 다시 세므로 0.15~0.25초. 낱말 입력은 목록이 2만 개를 넘으면 150ms 대기(`pdbMount`). 필터 판정은 `pdbBase`(분류 조건 `extra`·낱말, 필터 항목마다 반복하지 않고 `facetsHTML`에서 한 번만)와 `pdbSel`(고른 필터만, `pdbActive`)로 나눴고, `avlText`는 대문자로 한 번만 만들어 `text.up`으로 표시한다. 19만 행에서 이 둘이 없으면 필터 한 번에 0.8~1.1초, 낱말 입력에 1.3초 걸렸다(2026-11-28 측정) |
 | `PAGES['mdm.avl']` | 탭 AVL 목록(`AVLP.tab = 'list'`) · 공급 제품(`'items'`). 목록 행을 누르면 그 제조사의 제품으로 간다 |
 
-검증: 목업을 고친 뒤 스크립트 부분을 뽑아 `node --check`로 문법을 보고, Chrome 헤드리스(`"C:/Program Files/Google/Chrome/Application/chrome.exe" --headless --dump-dom --virtual-time-budget=…`. 2026-11-27에 Edge 헤드리스가 출력을 내지 않아 Chrome으로 바꿈)로 오류 수집용 스크립트를 넣은 사본을 열어 모든 `#부서/화면`을 돌려 본다(2026-11-23 확장 판에서 67개 점검·오류 0. 2026-11-24 뿌리 판에서는 부서별 화면 47개와 진입 화면을 순회해 오류 0. 2026-11-27 AVL 판은 화면 48개(`mdm/avl` 포함) 순회 오류 0, 분류 11개·제조사 22개 필터 표시, 분류 선택 시 분류별 메뉴 전환(저항: 크기·유형·허용오차·정격전력, MOSFET: 패키지·극성·Vds 등), 정렬·더 보기, 사양 폼(저항 10k·0603·허용오차 1%, 커패시터 100n·16V·X7R) 동작을 확인, 설명 풍선 키 누락 0). hallmark 점검은 FAIL 0·WARN 1(기존 로딩 스피너). 헤드리스 Edge의 창 폭은 약 492px보다 좁아지지 않으므로 390px 확인은 사람이 `checker.html`로 한다.
+추천 판에서 더한 장치(`reuse0` 정의 바로 뒤, 이름은 `rec`로 시작한다. `catOf`는 기존 ERP 대분류 함수라 쓰지 않는다):
+
+| 장치 | 내용 |
+|---|---|
+| `RECR` · `recRaw` · `recOf` · `recBuy` | `DATA.mbom.cat.rows`를 행 번호(`m.i`)로 찾는다. `recOf(m)`은 후보가 있는 행(재고 보유 재사용·흡수 제안·추가 행은 제외, 재고 0 사용 이력 행 `recR0(m)`은 포함), `recBuy(m)`은 재고 0 사용 이력 행의 재구매 경로(`r.buy`) |
+| `R.cat` · `recSel` | 행 번호 → `{ k(후보 번호, -1은 해당 없음), mpn0(고르기 전 자품명), memo, by('rnd'·'mp'), at }`. `runConvert`·`simulateSend`가 비운다 |
+| `recCell` · 표 '카탈로그 추천' 열 | `mLead`의 판정 다음 열. 단추 `data-act="rnd.cat" data-i=행 번호`(후보 n · 고르기 / 고른 제품 / 해당 없음). 재구매 경로 행은 글자만. 자재/구매 신규 품목 표도 같은 칸을 쓴다 |
+| `recModal(m, by)` · `recApply(m, k, memo, by)` | 고르는 창(`modal` wide, 라디오, 맨 아래 해당 없음, 메모). 부품번호 후보(`lv`가 `same`이 아님)면 `c[10]`을 바꾸고 `c[21]`의 `[S0-카탈로그]` 문구를 바꾼다(`REC_RE`로 뒤 꼬리만 교체). 재고 0 사용 이력 행(`recR0`)은 자품명을 바꾸지 않고 비고·로그에만 남긴다. 교정 로그 사유는 `S0-카탈로그`(CR 코드가 아니라 선택 없이 글자로 보인다). 연구소는 `R.undo`에 `type:'cat'`으로 쌓고, 전송 뒤에는 연구소 창이 읽기 전용이다 |
+| 막대·필터 | `LADDER`에 `['l-cat','cat']`(`.ld-seg.cat` 민트, 재고 0 사용 이력 행은 제외해 막대 합계가 부품 행 수와 같다), `l-new`·`l-hold`는 후보 없는 행만. 칩 `cat`은 재고 0 행 포함. `countM`에 `cat`·`catR0`·`catN`·`catDone`·`recBuy`. 자재/구매 견적 필요 목록은 `rfqSide(m)`으로 오른쪽에 후보 요약 |
+| 오른쪽 근거 | `recRank(m)`(맞추기 문장), `recSideHTML(m, lock)`(후보 3건 요약·선택·단추) |
+| 데이터 다시 만들기 | `python -I tools/avl_db/match_mbom.py <AVL 판 html> <cat.json>` → `python tools/avl_db/apply_mbom_catalog.py <cat.json> SS_SKPRT_MBOM.xlsx <추천 판 html> --backup <scratchpad>`(openpyxl이 사용자 site에 있어 `-I` 없이). 비고는 다시 돌려도 한 번만 붙는다 |
+
+검증: 목업을 고친 뒤 스크립트 부분을 뽑아 `node --check`로 문법을 보고, Chrome 헤드리스(`"C:/Program Files/Google/Chrome/Application/chrome.exe" --headless --dump-dom --virtual-time-budget=…`. 2026-11-27에 Edge 헤드리스가 출력을 내지 않아 Chrome으로 바꿈)로 오류 수집용 스크립트를 넣은 사본을 열어 모든 `#부서/화면`을 돌려 본다(2026-11-23 확장 판에서 67개 점검·오류 0. 2026-11-24 뿌리 판에서는 부서별 화면 47개와 진입 화면을 순회해 오류 0. 2026-11-27 AVL 판은 화면 48개(`mdm/avl` 포함) 순회 오류 0, 분류 11개·제조사 22개 필터 표시, 분류 선택 시 분류별 메뉴 전환(저항: 크기·유형·허용오차·정격전력, MOSFET: 패키지·극성·Vds 등), 정렬·더 보기, 사양 폼(저항 10k·0603·허용오차 1%, 커패시터 100n·16V·X7R) 동작을 확인, 설명 풍선 키 누락 0). hallmark 점검은 FAIL 0·WARN 1(기존 로딩 스피너). 2026-12-03 추천 판은 화면 48개 순회 오류 0, 변환 → 카탈로그 후보 고르기(동일 형명·사양 일치 부품번호·계열·해당 없음)·되돌리기·선택 없이 저장(창 유지)·전송 뒤 연구소 잠금·자재/구매에서 고르기를 스크립트로 확인했고, hallmark 점검은 AVL 판과 같다(FAIL 0·WARN 1). 헤드리스 Edge의 창 폭은 약 492px보다 좁아지지 않으므로 390px 확인은 사람이 `checker.html`로 한다.
 
 ## 6. 지킬 것
 

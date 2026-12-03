@@ -92,12 +92,13 @@
 | [references/R14_Vendor_Guides_Supplement/](references/R14_Vendor_Guides_Supplement/README.md) | 3차 보완(2026-12-02)에서 제조사 공식 사이트에서 받은 데이터시트·카탈로그 PDF 178개(Coilcraft 73, JST 15, 연호전자 90)와 목록 `manifest.csv`. PDF는 git에서 뺐다. DEC-23 | 기획·개발 |
 | [briefing/DaBOM_20261020.html](briefing/DaBOM_20261020.html) | 기획회의 시연용 화면 목업. 부서 선택 → 연구소(E-BOM 가져오기·M-BOM 변환·수정·전송), 생산관리(제품 BOM·개정 이력·구조 확정·소요량), 자재/구매(재고·입고·구매·거래처). 프론트 전용 단일 파일, 값은 [가상]. 다른 PC에서는 이 HTML과 루트의 `SS_SKPRT_EBOM.xlsx`를 한 폴더에 두고 연구소 화면의 Import로 고른다 | 기획·현업 |
 | [briefing/DaBOM_taste_skill_20261021.html](briefing/DaBOM_taste_skill_20261021.html) | 그 이전 기준 시연 목업. 동작과 데이터는 위 파일과 같고, 화면 구성만 taste-skill(v2.1.4)의 앱 화면 규칙으로 다시 정했다(회색 틀 + 흰 시트, 맞추기 결과 막대, BOM 단계 트랙, 화면 주소 `#rnd/import` 등) | 기획·현업 |
-| [briefing/DaBOM_avl_20261127.html](briefing/DaBOM_avl_20261127.html) | **현재 기준 시연 목업(AVL 판).** 뿌리 판에 AVL·공급 제품을 더했다: 기준정보 `#mdm/avl`(AVL·공급 제품군, 동작 화면)과, 거래처 카탈로그 `#mp/catalog`·연구소 `#rnd/search`의 카탈로그 탭이 같은 제품 표를 보인다. 부품 카테고리 11개·제조사 22곳(AVL 35곳, 카테고리별 합)의 Selection Guide에서 뽑은 개별 제품 198,462행(부품번호 195,878 · 사양 조합 1,028 · 계열 1,556)을 `DATA.avl`에 넣었다(HTML 약 23MB, 제조사 30곳). 분류·제조사는 전부 필터에 나오고 분류를 고르면 크기·패키지 등 메뉴가 분류별로 바뀌며, 열로 정렬하고 저항·커패시터·인덕터는 사양(값·크기·전압·허용오차)으로 찾을 수 있다. 제품에는 ERP 코드가 없다. 근거 DEC-19, [AVL_DB](AVL_DB/README.md) | 기획·현업 |
+| [briefing/DaBOM_recommend_20261203.html](briefing/DaBOM_recommend_20261203.html) | **현재 기준 시연 목업(추천 판).** AVL 판에 M-BOM 변환의 거래처 카탈로그 추천을 더했다(DEC-24 [제안], MAT-15). 연구소 검토 단계에서 사내 재고가 없는 신규 발번 행 23행과 재고 0 사용 이력 행 29행(단종·납기 대비)에 AVL 공급 제품 후보 194건(행마다 최대 5건)을 붙이고, 표의 '카탈로그 추천' 열을 누르면 후보마다 수준·사양 대조·확인할 점·출처를 보고 후보나 '해당 없음'을 고른다. 고른 결과는 자품명·비고 `[S0-카탈로그]`·교정 로그에 남고 자재/구매 신규 품목·견적 목록으로 이어진다. 재고 0 사용 이력 행은 기존 코드 재구매가 우선이라 후보를 골라도 기존 코드·자품명을 바꾸지 않는다. 같은 결과를 루트 `SS_SKPRT_MBOM.xlsx`의 비고와 '카탈로그 추천'(드롭다운)·'카탈로그 후보' 시트에도 넣었다. 데이터·화면 나머지는 AVL 판과 같다 | 기획·현업 |
+| [briefing/DaBOM_avl_20261127.html](briefing/DaBOM_avl_20261127.html) | 이전 기준 시연 목업(AVL 판). 뿌리 판에 AVL·공급 제품을 더했다: 기준정보 `#mdm/avl`(AVL·공급 제품군, 동작 화면)과, 거래처 카탈로그 `#mp/catalog`·연구소 `#rnd/search`의 카탈로그 탭이 같은 제품 표를 보인다. 부품 카테고리 11개·제조사 22곳(AVL 35곳, 카테고리별 합)의 Selection Guide에서 뽑은 개별 제품 198,462행(부품번호 195,878 · 사양 조합 1,028 · 계열 1,556)을 `DATA.avl`에 넣었다(HTML 약 23MB, 제조사 30곳). 분류·제조사는 전부 필터에 나오고 분류를 고르면 크기·패키지 등 메뉴가 분류별로 바뀌며, 열로 정렬하고 저항·커패시터·인덕터는 사양(값·크기·전압·허용오차)으로 찾을 수 있다. 제품에는 ERP 코드가 없다. 근거 DEC-19, [AVL_DB](AVL_DB/README.md) | 기획·현업 |
 | [briefing/DaBOM_root_20261124.html](briefing/DaBOM_root_20261124.html) | 이전 기준 시연 목업(뿌리 판). 확장 판에서 진입 화면과 미리보기 화면의 머리를 고쳤다. 첫머리에 "시작도 뿌리도 BOM이다"와 이름의 뜻을 두고, 뿌리(BOM = E-BOM + SCM 정보 → M-BOM) → 줄기(처음 만든 여섯 기능) → 가지(부서) 지도 안에서 부서를 고른다. 부서마다 BOM의 어디를 보는지 한 줄, 가지를 더하는 규칙 3개, 다음에 뻗을 곳 [제안]을 붙였다. 미리보기 화면 33개에는 "BOM에서 읽는 것 → 돌려주는 것" 띠를 더했다([docs/13 12장](docs/13_화면_목록.md)). 동작 화면과 데이터는 확장 판과 같다. 근거 [docs/01 1.6](docs/01_프로젝트_정의.md), DEC-18 | 기획·현업 |
 | [briefing/DaBOM_expand_20261123.html](briefing/DaBOM_expand_20261123.html) | 이전 기준 시연 목업(확장 판). taste-skill 판에 더해: 재고 = 루트 `Inventory.xlsx` 1,048품목(단가만 [가상]), 사용 이력 품목 356(재고 0), 분류(ERP 대분류) 체크 상자 필터, E-BOM 없이 재고 열람, 거래처 카탈로그(예시), 맞추기 막대의 "재사용 · 재고 0" 칸, 생산기술·회계·품질·기준정보 화면 기획. 화면 목록은 [docs/13](docs/13_화면_목록.md), 근거는 [docs/14](docs/14_부서기능_확장검토.md) | 기획·현업 |
-| [briefing/index.html](briefing/index.html) | 현재 기준 시연 목업(위 AVL 판)의 사본. 기준 판과 항상 같게 유지한다. 새 판을 만들거나 기준 판을 고치면 함께 갱신한다([CLAUDE.md 9.1](CLAUDE.md)) | 기획·현업 |
-| [briefing/DaBOM_plan_board_20261123.html](briefing/DaBOM_plan_board_20261123.html) | **기획 현황판.** 기능 76개·화면 47개·질의·결정·미결·데이터 준비를 한 화면에서 본다: 단계별·모듈별 기능, 기능 목록(상태·단계·부서·화면 필터, 질의 연결), 부서 × 단계 표, 화면 지도(누르면 목업 그 화면이 열림), 결정·미결. docs/를 읽어 `tools/build_plan_board.py`가 만든다. 문서를 고친 뒤 `python tools/build_plan_board.py`로 다시 만든다. 파일 이름의 날짜는 화면 틀의 판 날짜이고, 생성 시각은 화면 안에 있다 | 기획·전원 |
-| [tools/](tools/) | `build_plan_board.py`(기획 현황판 생성, 표준 라이브러리만), `plan_board_template.html`(현황판 화면 틀) | 기획·AI |
+| [briefing/index.html](briefing/index.html) | 현재 기준 시연 목업(위 추천 판)의 사본. 기준 판과 항상 같게 유지한다. 새 판을 만들거나 기준 판을 고치면 함께 갱신한다([CLAUDE.md 9.1](CLAUDE.md)) | 기획·현업 |
+| [briefing/DaBOM_plan_board_20261123.html](briefing/DaBOM_plan_board_20261123.html) | **기획 현황판.** 기능 79개·화면 48개·질의·결정·미결·데이터 준비를 한 화면에서 본다: 단계별·모듈별 기능, 기능 목록(상태·단계·부서·화면 필터, 질의 연결), 부서 × 단계 표, 화면 지도(누르면 목업 그 화면이 열림), 결정·미결. docs/를 읽어 `tools/build_plan_board.py`가 만든다. 문서를 고친 뒤 `python tools/build_plan_board.py`로 다시 만든다. 파일 이름의 날짜는 화면 틀의 판 날짜이고, 생성 시각은 화면 안에 있다 | 기획·전원 |
+| [tools/](tools/) | `build_plan_board.py`(기획 현황판 생성, 표준 라이브러리만), `plan_board_template.html`(현황판 화면 틀), `avl_db/`(AVL DB 변환. `match_mbom.py`는 M-BOM 행마다 카탈로그 후보를 찾고, `apply_mbom_catalog.py`는 그 결과를 `SS_SKPRT_MBOM.xlsx`와 목업 데이터에 넣는다) | 기획·AI |
 | [DA_UI_hallmark/00_READ_FIRST.md](DA_UI_hallmark/00_READ_FIRST.md) | 사내 웹 화면·웹 문서 디자인 규칙 DA UI hallmark v1.0. 위 taste-skill 판의 조합(키트 색·글꼴 + taste-skill 규칙)을 규칙으로 정리했고, 사내 키트(R08)보다 우선한다. 규칙 문서 5개, 시작 틀 3개(업무 화면·발표·문서), 브라우저 검사기 `checker.html`, 처음 쓰는 사람용 `GUIDE.html` | 기획·개발·전사 |
 | [CLAUDE.md](CLAUDE.md) | Claude Code 상시 작업 지침. 프로젝트 맥락, 역할 분담, 원칙, 작업 유형별 절차, 문서 작성 규칙(표기·ID 체계·변경 관리) | AI·문서 작성자 |
 | [.claude/skills/](.claude/skills/) | 작업별 스킬. `briefing-material`(설명자료 작성), `dabom-mockup`(시연 목업 구조와 수정 절차) | AI·문서 작성자 |
@@ -129,9 +130,10 @@ Drimaes_BOM_Agent_Plan/
 ├─ .claude/skills/            작업별 스킬: briefing-material(설명자료), dabom-mockup(시연 목업 수정)
 ├─ docs/                      기획 본문 01~15
 ├─ briefing/                  설명자료 산출 위치
-│  ├─ DaBOM_avl_20261127.html           현재 기준 시연 목업(AVL 판)
+│  ├─ DaBOM_recommend_20261203.html     현재 기준 시연 목업(추천 판)
+│  ├─ DaBOM_avl_20261127.html           이전 기준 시연 목업(AVL 판)
 │  ├─ index.html                        기준 목업의 사본 (항상 같게 유지)
-│  ├─ DaBOM_root_20261124.html          이전 기준 시연 목업(뿌리 판)
+│  ├─ DaBOM_root_20261124.html          그 이전 시연 목업(뿌리 판)
 │  ├─ DaBOM_expand_20261123.html        그 이전 시연 목업(확장 판)
 │  ├─ DaBOM_plan_board_20261123.html    기획 현황판 (tools/build_plan_board.py가 만든다)
 │  ├─ DaBOM_taste_skill_20261021.html   그 이전 판 시연 목업
@@ -146,7 +148,7 @@ Drimaes_BOM_Agent_Plan/
 │  ├─ R14_Vendor_Guides_Supplement/  3차 보완에서 받은 제조사 데이터시트·카탈로그 PDF, manifest.csv. PDF는 .gitignore
 │  └─ samples/                NC AI 전달본 데이터(가공·가상)와 학습용 시트 3종
 ├─ SS_SKPRT_EBOM.xlsx         시연 입력 E-BOM(KK16). 목업 연구소 화면의 Import로 고른다
-├─ SS_SKPRT_MBOM.xlsx         시연 결과 M-BOM(KK16 M-BOM 1차, [가상]). 목업에 내장된 변환 결과의 원본
+├─ SS_SKPRT_MBOM.xlsx         시연 결과 M-BOM(KK16 M-BOM 1차, [가상]). 목업에 내장된 변환 결과의 원본. 시트 '카탈로그 추천'(드롭다운)·'카탈로그 후보'
 ├─ Inventory.xlsx             통합 재고(테스트용 더미). 원재료 1,048품목 = 2025 기말 실제 315 + 가상 733. 2026-11-23 수량 조정(작성기준 C절)
 ├─ PartHistory.xlsx           사용 이력 품목 DB(재고 0이지만 쓴 적이 있는 356품목, [가상])
 ├─ .gitignore                 git에서 뺄 파일
@@ -185,3 +187,5 @@ Drimaes_BOM_Agent_Plan/
 | v0.1.19 | 2026-11-28 | 부품번호 공란 전수 확인(사용자 요청: Walsin 외에도 MPN이 비어 있던 제품을 같은 방식으로): 빈 행 3,134개(계열 1,811 · 사양 조합 1,323)를 문서별로 확인해 ROHM 제너 382행(PDF 34쪽 Product No. Explanation, 등급·테이핑 코드)과 Panasonic OS-CON 9행(PDF 37쪽)을 조립(`tools/avl_db/collect/derive_rohm_panasonic_pn.py`, 문서 예시 형명 2개 재현). Panasonic 범위 표기 140행·POSCAP 6행·Vishay 10행·Power Integrations 5행·TE 4행·계열 1,811행은 형명 규칙이 없거나 범위만 인쇄돼 비움([docs/15](docs/15_AVL_수집경로_조사.md) 11.7). 목업·`index.html` 반영, 커밋·푸시 |
 | v0.1.20 | 2026-11-30 | 빈 부품번호·핵심값 채우기(사용자 지시, DEC-22): 확보 문서를 다시 읽어(에이전트 4개 + 별도 대조) 빈 핵심 칸 4,357개를 값으로 채우고, Coilcraft `_` 890행·TDK `#` 66행의 형명 빈자리를 각주 규칙으로 채움(2,342행). Coilcraft AEC 시리즈 180행은 부품번호 행에 합침. 남은 빈 핵심 칸은 `해당 없음`·`문서에 없음` 표지. 기존 값 오류 726행 정정(삼성전기 MLCC 유전체 해독표 오류 616행 포함). 행 194,089 → 195,288, 목업·`index.html` 반영([docs/15](docs/15_AVL_수집경로_조사.md) 12장) |
 | v0.1.21 | 2026-12-02 | 3차 보완(사용자 지시, DEC-23): 부분 형명·빈 기본값 감사. 삼성전기 `#` 61행 정리, STM32·MPS 2,297행 형명 미특정 표시(목업 `미특정` 꼬리표). 제조사 공식 PDF 178개를 받아(R14) Coilcraft 1,422행·JST 992행·연호전자 895행을 더함. 독립 검증 2회로 커넥터 183행·Coilcraft 1행 정정. 행 195,288 → 198,462, 목업·`index.html` 반영([docs/15](docs/15_AVL_수집경로_조사.md) 13장) |
+| v0.1.22 | 2026-12-03 | M-BOM 변환에 거래처 카탈로그(AVL) 추천을 넣음(사용자 요청, DEC-24 [제안], MAT-15): `tools/avl_db/match_mbom.py`가 사내 재고가 없는 신규 발번·보류 52행에서 AVL 공급 제품을 규칙으로 맞춰 23행에 후보 76건(행마다 최대 5건, 수준 5단계, '다봄 추천'·'우선 검토' 표시)을 찾고, 재고 0 사용 이력 1행에 재구매 경로를 적음. `apply_mbom_catalog.py`로 `SS_SKPRT_MBOM.xlsx` 비고 24칸에 `[S0-카탈로그]`를 붙이고 시트 '카탈로그 추천'(선택 칸 드롭다운: 미선택·후보N·해당 없음, 선택한 제품 수식)·'카탈로그 후보'를 더함. 시연 목업 추천 판(`DaBOM_recommend_20261203.html`)을 기준 판으로 하고 `index.html` 교체: 맞추기 막대 칸, 표의 '카탈로그 추천' 열과 고르는 창(해당 없음 포함), 오른쪽 근거 칸, 자재/구매 연결. docs/04·05·11·13 갱신(OI-29) |
+| v0.1.23 | 2026-12-03 | 카탈로그 추천을 재고 0 사용 이력 행으로 넓힘(사용자 요청: 단종·납기 악화 대비, DEC-24 ⑤ 변경, MAT-15): 대상 91행(재고 0 사용 이력 39행 + 신규 발번·보류 52행) 중 52행에 후보 194건(재고 0 사용 이력 29행·118건). 같은 형명은 대체 후보에서 빼고 재구매 경로로 적음. 후보를 골라도 기존 코드·자품명은 바꾸지 않고 비고·교정 로그에만 남김(기존 품번은 바꾸지 않는다). 판정 규칙은 그대로, 피치가 원 부품과 다르면 해당 없음이라는 안내를 커넥터 후보 확인 사항과 선택 창에 추가. `SS_SKPRT_MBOM.xlsx` 비고 52칸·시트 갱신. 자재/구매 견적 필요 품목에 '거래처 카탈로그' 열 추가 |
