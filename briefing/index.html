@@ -584,6 +584,9 @@ a.btn{text-decoration:none}
 .xg th.rn{position:sticky;left:0;z-index:3;background:var(--frame);color:var(--ink-2);text-align:center;font-size:12px;border-color:#D6D9DE;user-select:none;padding:0 3px}
 .xg th.rn.on{background:var(--active);color:var(--navy);font-weight:600;box-shadow:inset -2px 0 0 var(--navy)} /* taste-skill-ignore: 엑셀식 선택 행 번호 */
 .xg td.lead{position:sticky;z-index:2;border-right-color:#C5CBD3}
+.xg td.lead.nf:not(.hd){position:static;border-right-color:var(--grid)}
+.xg thead th .rz{position:absolute;top:0;right:0;bottom:0;width:7px;cursor:col-resize;touch-action:none}
+.xg thead th .rz:hover,.xg thead th .rz.on{background:var(--control)}
 .xg tr.pre td.hd{background:var(--hover);font-weight:700;text-align:center;border-color:#D6D9DE;color:#000;cursor:default}
 .xg tr.pre td.hd.xt{background:var(--b50);color:var(--b700)}
 .xg tr.pre td.hd.l{text-align:left}
@@ -611,6 +614,7 @@ a.btn{text-decoration:none}
 .xg td.empty{color:var(--ink-3);text-align:center;font-style:italic;height:44px}
 .xg tr.pre.fz td,.xg tr.pre.fz th{position:sticky;z-index:4}
 .xg tr.pre.fz td.lead{z-index:5}
+.xg tr.pre.fz td.lead.nf{z-index:4}
 .xg tr.pre.fz th.rn{z-index:6}
 .xtable{border-collapse:collapse;font-family:var(--sheet-font);font-size:13px;width:100%;background:#fff;table-layout:auto}
 .xtable th,.xtable td{border:1px solid var(--grid);padding:3px 8px;height:26px;text-align:left;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px}
@@ -747,6 +751,8 @@ a.btn{text-decoration:none}
 .catb.on{background:var(--e100);border-color:#BFE8DA;color:var(--e800)}
 .catb.no{background:#fff;border-color:var(--control);color:var(--ink-2);font-weight:500}
 .catb svg{width:12px;height:12px;flex:none}
+.catb.dd::after{content:"";flex:none;margin:1px 0 0 2px;border:4px solid transparent;border-top-color:currentColor;border-bottom-width:0}
+.xg td .wk{color:var(--ink);font-weight:600}
 .cat-src{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 12px;margin:0;font-size:13px;padding:10px 12px;background:var(--frame);border-radius:8px}
 .cat-src dt{color:var(--ink-3)}
 .cat-src dd{margin:0;color:var(--ink);word-break:break-all}
@@ -869,6 +875,9 @@ a.btn{text-decoration:none}
 <body>
 <!--
   다봄(DaBOM) 기획회의 시연 목업 · 추천 판(2026-12-03) · 프론트 전용 단일 파일
+  · 추천 판 화면 보강(2026-12-03): E-BOM 확인 표에서 '참조 수' 열을 없애고(수량 불일치는 Q'ty 칸에 표시) 'Part 표기 방식'으로 이름을 바꿨다.
+    M-BOM 검토 표는 왼쪽에 판정 → 판정 근거 → MPN → 추천 MPN → E-BOM 원문 순으로 두고 No(A)·자품명(K) 열은 숨겼다.
+    모든 표에서 열 머리글 경계를 끌어 너비를 조절한다(더블클릭 = 처음 너비). 추천 MPN을 누르면 후보 선택 창이 열린다.
   · AVL 판(2026-11-27)을 복사해 M-BOM 변환에 거래처 카탈로그(AVL) 추천을 넣었다(맞추기 순위 4, DEC-13 · MAT-14 · DEC-24 [제안]). 바뀐 것:
     DATA.mbom.cat = tools/avl_db/match_mbom.py가 AVL 공급 제품에서 규칙으로 찾은 후보(사내 재고가 없는 신규 발번·보류 행만, 행마다 최대 5건).
     DATA.mbom.rows 비고와 루트 SS_SKPRT_MBOM.xlsx 비고에 [S0-카탈로그]를 붙였다(tools/avl_db/apply_mbom_catalog.py). 엑셀에는 '카탈로그 추천'(드롭다운)·'카탈로그 후보' 시트.
@@ -1090,6 +1099,7 @@ function togglePop(id, fill) {
 }
 
 /* ------------------------------------------------------------ 엑셀형 그리드 */
+const XG_W = {};   // 열 너비 조절 값: 표 이름 → { 열 키: 너비 }. 화면을 다시 그려도 남는다
 class XGrid {
   constructor(host, o) {
     this.host = host;
@@ -1113,25 +1123,60 @@ class XGrid {
       else this.select(+td.dataset.r, td.dataset.c, true);
     });
     this.scr.addEventListener('dblclick', e => { const td = e.target.closest('td[data-c]'); if (td) this.edit(+td.dataset.r, td.dataset.c); });
+    // 열 너비: 머리글 경계(.rz)를 끌면 바뀌고, 더블클릭하면 처음 너비로 돌아간다
+    this.scr.addEventListener('pointerdown', e => {
+      const h = e.target.closest('.rz'); if (!h) return;
+      e.preventDefault(); e.stopPropagation();
+      const key = h.dataset.rz, w0 = key.startsWith('L') ? this.lw[+key.slice(1)] : this.cw[+key], x0 = e.clientX;
+      try { h.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
+      h.classList.add('on');
+      const mv = ev => this.setW(key, w0 + ev.clientX - x0);
+      const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); h.classList.remove('on'); };
+      h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+    });
+    this.scr.addEventListener('dblclick', e => { const h = e.target.closest('.rz'); if (!h) return; const m = XG_W[this.o.label || '']; if (m) delete m[h.dataset.rz]; this.render(); });
     this.scr.addEventListener('keydown', e => this.key(e));
     if (this.tabsEl) this.tabsEl.addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t && this.o.onTab) this.o.onTab(t.dataset.tab); });
     this.render();
   }
   set(patch, keepSel) { Object.assign(this.o, patch); if (!keepSel) { this.sr = -1; this.scol = null; } this.render(); }
-  get order() { return [...(this.o.lead || []).map((_, i) => 'L' + i), ...this.o.cols.map((_, i) => String(i))]; }
+  get order() { return [...(this.o.lead || []).map((_, i) => 'L' + i), ...this.o.cols.map((c, i) => c.hide ? null : String(i)).filter(x => x != null)]; }
+  /** 열 너비를 바꾸고 표에 바로 반영한다(다시 그리지 않는다) */
+  setW(key, w) {
+    w = Math.max(36, Math.min(900, Math.round(w)));
+    const o = this.o, lead = o.lead || [], cols = o.cols, isL = key.startsWith('L'), i = isL ? +key.slice(1) : +key, lab = o.label || '';
+    (XG_W[lab] = XG_W[lab] || {})[key] = w;
+    (isL ? this.lw : this.cw)[i] = w;
+    const colEl = this.scr.querySelectorAll('col')[1 + (isL ? i : lead.length + cols.slice(0, i).filter(c => !c.hide).length)];
+    if (colEl) colEl.style.width = w + 'px';
+    const tbl = this.scr.querySelector('table');
+    if (tbl) tbl.style.width = (o.rnW + this.lw.reduce((a, x) => a + x, 0) + this.cw.reduce((a, x, j) => a + (cols[j].hide ? 0 : x), 0)) + 'px';
+    if (isL) {
+      const offs = []; let acc = o.rnW;
+      lead.forEach((l, j) => { if (l.fix === false) offs.push(null); else { offs.push(acc); acc += this.lw[j]; } });
+      this.leadW = acc;
+      this.scr.querySelectorAll('tr').forEach(tr => tr.querySelectorAll(':scope > th.lh, :scope > td.lead').forEach((c, j) => { if (offs[j] != null) c.style.left = offs[j] + 'px'; }));
+    }
+  }
   render() {
     const o = this.o, cols = o.cols, lead = o.lead || [], pre = o.pre || [], rows = o.rows || [];
     const rnW = o.rnW;
-    let acc = rnW; const lOff = lead.map(l => { const x = acc; acc += l.w; return x; }); this.leadW = acc;
-    let L = 0; cols.forEach(c => { c._L = c.L || (c.ext ? '+' : colName(L++)); });
+    const SW = XG_W[o.label || ''] || {};
+    const lw = lead.map((l, i) => SW['L' + i] || l.w), cw = cols.map((c, i) => SW[i] || c.w || 90);
+    this.lw = lw; this.cw = cw;
+    const fix = lead.map(l => l.fix !== false);
+    const lastFix = fix.lastIndexOf(true);
+    let acc = rnW; const lOff = lead.map((l, i) => { if (!fix[i]) return 0; const x = acc; acc += lw[i]; return x; }); this.leadW = acc;
+    let L = 0; cols.forEach(c => { c._L = c.L || (c.ext ? '+' : colName(L++)); });   // 숨긴 열도 글자를 차지한다(엑셀 열 글자와 같게)
     const frz = o.freeze || [];
-    const tw = acc + cols.reduce((a, c) => a + (c.w || 90), 0);
+    const vis = cols.map(c => !c.hide), nvis = vis.filter(Boolean).length;
+    const tw = rnW + lw.reduce((a, w) => a + w, 0) + cw.reduce((a, w, i) => a + (vis[i] ? w : 0), 0);
     const P = [`<table style="width:${tw}px"><colgroup>`, `<col style="width:${rnW}px">`];
-    lead.forEach(l => P.push(`<col style="width:${l.w}px">`));
-    cols.forEach(c => P.push(`<col style="width:${c.w || 90}px">`));
+    lead.forEach((l, i) => P.push(`<col style="width:${lw[i]}px">`));
+    cols.forEach((c, i) => { if (vis[i]) P.push(`<col style="width:${cw[i]}px">`); });
     P.push('</colgroup><thead><tr><th class="corner" data-tip="xg.corner"></th>');
-    lead.forEach((l, i) => P.push(`<th class="lh" style="left:${lOff[i]}px;z-index:6" ${l.tip ? `data-tip="${l.tip}"` : ''}>${esc(l.letter || '다봄')}</th>`));
-    cols.forEach((c, ci) => P.push(`<th data-ci="${ci}" class="${c.ext ? 'xt' : ''}${c.gap ? ' gap' : ''}" ${c.ext && c.tip ? `data-tip="${c.tip}"` : c.gap ? 'data-tip="xg.hidden"' : ''}>${c._L}</th>`));
+    lead.forEach((l, i) => P.push(`<th class="lh${fix[i] ? '' : ' nf'}" ${fix[i] ? `style="left:${lOff[i]}px;z-index:6"` : ''} ${l.tip ? `data-tip="${l.tip}"` : ''}>${esc(l.letter || '다봄')}<i class="rz" data-rz="L${i}"></i></th>`));
+    cols.forEach((c, ci) => { if (!vis[ci]) return; P.push(`<th data-ci="${ci}" class="${c.ext ? 'xt' : ''}${c.gap ? ' gap' : ''}" ${c.ext && c.tip ? `data-tip="${c.tip}"` : c.gap ? 'data-tip="xg.hidden"' : ''}>${c._L}<i class="rz" data-rz="${ci}"></i></th>`); });
     P.push('</tr></thead><tbody>');
     pre.forEach((pr, pi) => {
       const fz = frz.includes(pi);
@@ -1139,9 +1184,9 @@ class XGrid {
       P.push(`<th class="rn">${pr.no ?? pi + 1}</th>`);
       lead.forEach((l, i) => {
         const lastPre = pi === pre.length - 1;
-        P.push(`<td class="lead hd${i === lead.length - 1 ? ' last' : ''}" style="left:${lOff[i]}px" ${lastPre && l.tip ? `data-tip="${l.tip}"` : ''}>${lastPre ? esc(l.label) : ''}</td>`);
+        P.push(`<td class="lead hd${i === lastFix ? ' last' : ''}${fix[i] ? '' : ' nf'}" ${fix[i] ? `style="left:${lOff[i]}px"` : ''} ${lastPre && l.tip ? `data-tip="${l.tip}"` : ''}>${lastPre ? esc(l.label) : ''}</td>`);
       });
-      (pr.cells || []).forEach(cell => P.push(`<td class="hd ${cell.cls || ''}"${cell.span > 1 ? ` colspan="${cell.span}"` : ''}${cell.rs > 1 ? ` rowspan="${cell.rs}"` : ''} ${cell.tip ? `data-tip="${cell.tip}"` : ''}>${cell.html ?? esc(cell.v ?? '')}</td>`));
+      (pr.cells || []).forEach((cell, kk) => { if (cols[kk] && cols[kk].hide && !(cell.span > 1)) return; P.push(`<td class="hd ${cell.cls || ''}"${cell.span > 1 ? ` colspan="${cell.span}"` : ''}${cell.rs > 1 ? ` rowspan="${cell.rs}"` : ''} ${cell.tip ? `data-tip="${cell.tip}"` : ''}>${cell.html ?? esc(cell.v ?? '')}</td>`); });
       P.push('</tr>');
     });
     for (let ri = 0; ri < rows.length; ri++) {
@@ -1150,15 +1195,16 @@ class XGrid {
       P.push(`<th class="rn">${o.rowNo ? o.rowNo(row, ri) : ri + 1 + pre.length}</th>`);
       for (let i = 0; i < lead.length; i++) {
         const x = lead[i].cell(row, ri) || {};
-        P.push(`<td class="lead${i === lead.length - 1 ? ' last' : ''} ${x.cls || ''}" style="left:${lOff[i]}px" data-r="${ri}" data-c="L${i}" ${x.tip ? `data-tip="${x.tip}"` : ''}>${x.html ?? esc(x.v ?? '')}</td>`);
+        P.push(`<td class="lead${i === lastFix ? ' last' : ''}${fix[i] ? '' : ' nf'} ${x.cls || ''}" ${fix[i] ? `style="left:${lOff[i]}px"` : ''} data-r="${ri}" data-c="L${i}" ${x.tip ? `data-tip="${x.tip}"` : ''}>${x.html ?? esc(x.v ?? '')}</td>`);
       }
       for (let ci = 0; ci < cols.length; ci++) {
+        if (!vis[ci]) continue;
         const x = o.cell(row, ci, ri) || {};
         P.push(`<td class="${cols[ci].al || ''} ${x.cls || ''}" data-r="${ri}" data-c="${ci}" ${x.tip ? `data-tip="${x.tip}"` : ''}>${x.html ?? esc(x.v ?? '')}</td>`);
       }
       P.push('</tr>');
     }
-    if (!rows.length) P.push(`<tr><th class="rn">${pre.length + 1}</th><td class="empty" colspan="${cols.length + lead.length}">${esc(o.empty || '표시할 행이 없다')}</td></tr>`);
+    if (!rows.length) P.push(`<tr><th class="rn">${pre.length + 1}</th><td class="empty" colspan="${nvis + lead.length}">${esc(o.empty || '표시할 행이 없다')}</td></tr>`);
     P.push('</tbody></table>');
     this.scr.innerHTML = P.join('');
     /* 틀 고정: 실제 높이를 재서 고정 행의 top을 정한다 */
@@ -1175,7 +1221,7 @@ class XGrid {
   }
   status(extra) {
     const o = this.o;
-    this.stEl.innerHTML = `<span>준비</span>${o.status ? o.status(this) : ''}${extra || ''}<span class="sp"></span><span><b>${(o.rows || []).length.toLocaleString('ko-KR')}</b>행</span><span>100%</span>`;
+    this.stEl.innerHTML = `<span>준비</span>${o.status ? o.status(this) : ''}${extra || ''}<span>열 머리글 경계 끌기 = 너비 조절</span><span class="sp"></span><span><b>${(o.rows || []).length.toLocaleString('ko-KR')}</b>행</span><span>100%</span>`;
   }
   td(r, c) { return this.scr.querySelector(`td[data-r="${r}"][data-c="${c}"]`); }
   clearSel() {
@@ -1192,7 +1238,7 @@ class XGrid {
       td.classList.add('sel');
       const tr = td.parentElement; tr.classList.add('rsel');
       const rn = tr.querySelector('th.rn'); if (rn) rn.classList.add('on');
-      if (!noScroll) this.ensure(td, c.startsWith('L'));
+      if (!noScroll) this.ensure(td, c.startsWith('L') && o.lead[+c.slice(1)].fix !== false);
     }
     const isLead = c.startsWith('L');
     if (!isLead) { const th = this.scr.querySelector(`thead th[data-ci="${c}"]`); if (th) th.classList.add('on'); }
@@ -1242,8 +1288,11 @@ class XGrid {
   }
   edit(r, c, init) {
     const o = this.o; c = String(c);
-    if (c.startsWith('L') || !o.editable) return;
-    const ci = +c, row = o.rows[r];
+    let ci;
+    if (c.startsWith('L')) { const l = o.lead[+c.slice(1)]; if (!l || l.edit == null) return; ci = l.edit; }   // 앞쪽 열이 데이터 열 하나를 대신 고친다(MPN)
+    else ci = +c;
+    if (!o.editable) return;
+    const row = o.rows[r];
     if (!row) return;
     const ok = o.editable(row, ci, r);
     if (ok !== true) { if (typeof ok === 'string') toast('이 칸은 여기서 고치지 않는다', ok); return; }
@@ -2774,13 +2823,19 @@ Object.assign(FUT, {
 });
 /* 추천 판(2026-12-03): 거래처 카탈로그(AVL) 추천 · 맞추기 순위 4 */
 Object.assign(TIPS, {
+  'rnd.eb.cls': { t: 'Part 표기 방식 (다봄 열)', w: 'Part 칸을 값·정격·패키지(사양)로 적었는지, 제조사 품번(MPN)으로 적었는지, 미실장·비구매인지 읽은 결과다.', h: '사양으로 표기한 행은 사내 품목·후보에서 사양이 같은 것을 찾고, 품번으로 표기한 행은 같은 MPN을 먼저 찾는다. 이 구분은 변환 전에 표기만 보고 정한다.', r: 'docs/06 2장 경로 ①②' },
+  'rnd.cls.사양으로 표기': { t: '사양으로 표기', w: '값·정격·패키지만 적힌 행. 예: 100nF/10V/C0603.', h: '사양이 같은 사내 품목을 찾는다. 이 파일 같은 신규 모델 E-BOM은 MPN 일치보다 사양 일치에 기댄다.', r: 'docs/05 1장' },
+  'rnd.cls.품번으로 표기': { t: '품번으로 표기', w: '제조사 품번(MPN) 형태로 적힌 행. 포장 접미사·주석이 섞여 있다.', h: '같은 부품인지 판정해 주문 품번 형식으로 정리한다(S0-정규화).' },
+  'rnd.eb.qtymis': { t: "수량 불일치", w: "Q'ty와 Reference의 참조부호 개수가 다르다.", h: '자동으로 고치지 않고 멈춘다. 변환 때 확인 요청으로 올라간다.', r: 'R02 V1', id: 'IMP-04' },
+  'lead.why': { t: '판정 근거 열 (다봄 열)', w: '이 행의 판정이 맞추기 순서의 어디에서 나왔는지 적는다. 재고 보유 · 재고 0 사용 이력 · 사내 동등품 흡수 · AVL 등록 제품 · 신규 품목 · 품번 미확정 · 미실장이다.', h: '판정 칸의 색만으로는 이유를 알 수 없어 이유를 옆에 둔다. 칸을 누르면 위 수식 입력줄에 전체 설명이 보인다. 맞추기 막대의 칸과 같은 말이다.', id: 'MAT · COD' },
+  'lead.mpn': { t: 'MPN (자품명) 열', w: 'M-BOM 자품명(Amaranth K열)이다. 변환 뒤에는 이 값을 먼저 본다.', h: '두 번 누르면 고칠 수 있다. 원래 K열은 숨기고 여기로 옮겼다. 엑셀로 내보낼 때는 K열 자리에 그대로 들어간다.', id: 'BLD-06' },
   'rnd.ld.l-cat': { t: '거래처 카탈로그 후보', w: '사내 품목·재고로 해결되지 않는 신규 발번 행 중, 거래처 카탈로그(AVL 공급 제품)에서 사양이 맞는 제품을 찾은 행이다.', h: '재고로 보유하지는 않지만 지금 거래처를 통해 수급할 수 있는 제품을 후보로 낸다. 후보나 해당 없음을 고른다. 고른 제품도 사내 품목이 아니어서 신규 품목 등록은 그대로 필요하다.', r: 'DEC-13 순위 4 · DEC-24 [제안]', id: 'MAT-14' },
   'rnd.ld.l-new': { t: '신규 발번 · 카탈로그 후보 없음', w: '사내 품목에서도 거래처 카탈로그에서도 사양이 맞는 제품을 찾지 못한 행이다.', h: '원 부품으로 신규 품목 등록과 견적을 진행한다. 외부 유통 후보 검색은 2단계(MAT-06)다.', id: 'COD-03' },
   'rnd.ld.l-hold': { t: '보류', w: '품번·제조사를 정하지 못해 발번을 미룬 행이다. 빈 값을 추정으로 채우지 않는다.', h: '자재/구매로 확인 요청이 함께 나간다. 사양을 읽을 수 없어 카탈로그 후보도 찾지 않는다.', id: 'COD-04' },
   'rnd.ld.zero': { t: '아직 0인 단계', w: '지정 부품 목록(DT-05)과 후보 부품 풀(DT-01)이 없어 이 두 단계는 비어 있다. 외부 후보 검색은 2단계(MAT-06)다.', h: '거래처 카탈로그는 AVL 공급 제품으로 채웠다(추천 판). 목록이 준비되면 같은 막대에 칸이 늘어난다.', r: 'docs/05 2장' },
   'rnd.ld.l-reuse0': { t: '재사용 · 재고 0(사용 이력)', w: 'MPN이 사내 품목과 같지만 지금 재고가 0이다. 사용한 적이 있는 품목이라 ERP 코드·거래처·단가 이력이 남아 있다.', h: '신규 발번 없이 기존 코드를 쓰고 재구매한다. 단종이거나 납기가 좋지 않을 때를 대비한 대체 후보는 거래처 카탈로그(AVL)에서 같은 규칙으로 찾아 \'카탈로그 추천\' 열에 보인다. 자재/구매의 견적 필요 품목에 \'재구매\'로 들어간다.', id: 'MAT-10 · MAT-15 · COD-02', r: 'DEC-13·14·24 [제안]' },
   'rnd.f.cat': { t: '카탈로그 추천이 있는 행', w: '거래처 카탈로그(AVL)에 사양이 맞는 제품이 있는 행이다. 사내 재고가 없는 신규 발번 행과, 재고 0 사용 이력 행(단종·납기 대비 대체 후보)을 함께 센다.', h: '판정 옆 카탈로그 추천 열의 단추를 누르면 후보와 사양 대조가 열린다. 후보나 해당 없음을 고른다.', id: 'MAT-14' },
-  'lead.cat': { t: '카탈로그 추천 열 (다봄 열)', w: '사내 재고가 없는 행에 거래처 카탈로그(AVL) 후보 수와 선택 결과를 보인다. 재고 0 사용 이력 행은 재구매 경로만 적는다.', h: '단추를 누르면 후보를 고르는 창이 열린다. 내보낼 Amaranth 양식에는 들어가지 않는다.', r: 'DEC-13 · DEC-24 [제안]', id: 'MAT-14' },
+  'lead.cat': { t: '추천 MPN 열 (AVL, 다봄 열)', w: '사내 재고가 없는 행과 재고 0 사용 이력 행에 거래처 카탈로그(AVL)에서 찾은 추천 제품의 MPN과 후보 수를 보인다. 선택한 뒤에는 고른 제품이 보인다.', h: '추천 MPN을 누르면 후보를 고르는 창이 열린다. 고르고 저장해야 확정된다. 내보낼 Amaranth 양식에는 들어가지 않는다.', r: 'DEC-13 · DEC-24 [제안]', id: 'MAT-14' },
   'rnd.cat.cell': { t: '카탈로그 후보 고르기', w: '후보마다 수준(동일 형명 · 사양 일치 · 상위 호환 · 확인 필요 · 계열 일치)과 사양 대조, 확인할 점, 출처 문서를 보인다.', h: '모든 후보가 대체 조건을 채우는 것은 아니다. 피치처럼 기판 패턴을 바꾸는 값이 다르면 해당 없음을 고른다. 고른 결과는 비고와 교정 로그에 남고 되돌릴 수 있다. 재고 0 사용 이력 행은 기존 코드·자품명을 바꾸지 않는다.', r: 'DEC-24 [제안]', id: 'MAT-14' },
   'rnd.cat.buy': { t: '재구매 경로', w: '기존 ERP 코드를 쓰지만 재고가 0인 사용 이력 품목이다. 같은 형명이 거래처 카탈로그에 있고, 사양이 맞는 다른 제품은 없다.', h: '기존 코드 재사용이 카탈로그보다 앞 순위다(DEC-13). 같은 형명은 재구매 경로로 적고 대체 후보에서는 뺀다.', r: 'DEC-13' },
   'rnd.side.cat': { t: '거래처 카탈로그 (AVL)', w: '사내 재고가 없을 때 지금 거래처를 통해 수급할 수 있는 제품을 규칙으로 찾은 결과다. 크기·값·패키지는 같아야 하고, 정격전압·허용오차처럼 나아도 되는 칸은 같거나 나은 것만 남긴다.', h: '단가·재고·납기는 판정에 쓰지 않는다(DEC-03). 형명은 만들지 않는다. 계열 행은 계열로만 내고 형명은 견적 때 정한다(DEC-19·21).', r: 'tools/avl_db/match_mbom.py · DEC-24 [제안]', id: 'MAT-14' },
@@ -2811,8 +2866,8 @@ function classifyPart(part) {
   const tk = P.split('/');
   const pkg = tk.some(t => /^(C|R|L|B)?\d{4}$/.test(t) || /\(\d{4}\)$/.test(t) || /^\d+(\.\d+)?MM$/.test(t));
   const val = /^[\d.]+\s*(P|N|U|µ|M|K)?(F|H|Ω)?F?$/.test(tk[0]) || /^\d+(\.\d+)?(K|M|R)?\d*F?$/.test(tk[0]) || /^(LED|OSC)_|MHZ|KHZ/.test(tk[0]);
-  if (val && (pkg || tk.length > 1)) return ['사양 표기', '값·정격·패키지'];
-  return ['품번 표기', 'MPN 형태'];
+  if (val && (pkg || tk.length > 1)) return ['사양으로 표기', '값·정격·패키지'];
+  return ['품번으로 표기', '제조사 품번'];
 }
 const refCount = s => { s = String(s || '').trim(); return s ? s.split(/[,\s]+/).filter(Boolean).length : 0; };
 function revCheck(title, sheet) {
@@ -2923,8 +2978,9 @@ const REC_RE = /(?:\s*\/\s*)?\[S0-카탈로그\][^\[]*$/;
 function recCell(m) {
   const r = recOf(m);
   if (r) {
-    const s = recSel(m), t = !s ? `후보 ${r.c.length} · 고르기` : recSelText(m);
-    return `<button class="catb ${!s ? '' : s.k < 0 ? 'no' : 'on'}" data-act="rnd.cat" data-i="${m.i}" data-tip="rnd.cat.cell" aria-label="카탈로그 후보 ${r.c.length}건 · ${esc(t)}">${s && s.k >= 0 ? ic('check') : ''}${esc(t)}</button>`;
+    // 고르기 전에는 1순위 추천 제품의 MPN과 후보 수를 보이고, 누르면 후보를 고르는 창이 열린다
+    const s = recSel(m), top = r.c[0], t = !s ? (top.pn || recName(top)) + (r.c.length > 1 ? ` 외 ${r.c.length - 1}` : '') : recSelText(m);
+    return `<button class="catb dd ${!s ? '' : s.k < 0 ? 'no' : 'on'}" data-act="rnd.cat" data-i="${m.i}" data-tip="rnd.cat.cell" aria-label="${esc(`AVL 추천 ${r.c.length}건 · ${s ? t : '선택 대기'}`)}">${s && s.k >= 0 ? ic('check') : ''}${esc(t)}</button>`;
   }
   return recBuy(m) ? '<span class="mini" data-tip="rnd.cat.buy">재구매 경로</span>' : '';
 }
@@ -3147,7 +3203,7 @@ async function runRecv() {
     ['head', '머리글·열 의미', '…', 'IMP-02'],
     ['ref', '참조부호·수량 대조', '…', 'IMP-04'],
     ['rev', '개정 표기 검사', '…', 'IMP-07'],
-    ['cls', '행 분류 미리보기', '…', 'IMP-05·06'],
+    ['cls', 'Part 표기 방식 판독', '…', 'IMP-05·06'],
   ];
   box.innerHTML = steps.map(s => `<div class="rl" id="rl-${s[0]}" data-tip="rnd.log.${s[0]}"><span class="i">${ic('check', 'stroke-width="3"')}</span><span class="k">${s[1]}</span><span class="v">${esc(s[2])}</span><span class="f">${s[3]}</span></div>`).join('');
   const set = (id, v, state) => { const r = $('#rl-' + id); if (!r) return; r.className = 'rl ' + state; if (v != null) r.querySelector('.v').textContent = v; if (state === 'no') r.querySelector('.i').innerHTML = ic('x', 'stroke-width="3"'); };
@@ -3191,7 +3247,7 @@ async function runRecv() {
   parsed.pi = pi;
   const cls = {}; tables.forEach(t => t.rows.forEach(r => { const k = classifyPart(r[pi])[0]; cls[k] = (cls[k] || 0) + 1; }));
   parsed.cls = cls;
-  set('cls', Object.entries(cls).map(([k, v]) => `${k} ${v}`).join(' · ') + ' · 모델 판정 전 미리보기', 'ok');
+  set('cls', Object.entries(cls).map(([k, v]) => `${k} ${v}`).join(' · ') + ' · 변환 전 판독', 'ok');
   const title = String(t0.title || '').replace(/\(.*?\)/g, '').trim();
   R.meta.rev = rc.t.rev || rc.s.rev || '';
   R.meta.model = title.replace(/[_-]?V\d+[A-Z]?\b.*$/i, '') || parsed.sheet;
@@ -3229,19 +3285,19 @@ function drawStep2(b) {
       <div class="paper"><div class="h"><h3 class="ct">확인 필요</h3></div>
         <div class="list"><div class="li" data-tip="rnd.log.rev"><span class="k">${p.rc.diff ? stTag('open') : stTag('auto')}</span><span class="x"><b>개정 표기</b><br>${esc(p.rc.msg)}${p.rc.diff ? '<br><span class="mini">변환하면 연구소 확인 요청으로 들어간다</span>' : ''}</span></div>
         ${p.mism.length ? `<div class="li"><span class="k">${stTag('block')}</span><span class="x"><b>수량 불일치 ${p.mism.length}행</b><br>자동 보정하지 않고 멈춘다(R02 V1)</span></div>` : ''}</div></div>
-      <div class="paper"><div class="h"><h3 class="ct">행 분류 미리보기</h3><span class="who-chip model">모델 판정 전</span></div>
+      <div class="paper"><div class="h"><h3 class="ct">Part 표기 방식별 행 수</h3><span class="who-chip rule">변환 전 판독</span></div>
         <div class="list">${Object.entries(p.cls).map(([k, v]) => `<div class="li" data-tip="rnd.cls.${k}"><span class="x"><b>${k}</b></span><span class="k mono">${v}행</span></div>`).join('')}</div>
         <div class="mini mt8" style="line-height:1.55">변환은 모델(분류·사양 해석)과 규칙(맞추기·구조·수량·품번)이 나눠 맡는다. 시연은 사전 계산 결과를 재생한다.</div></div>
     </aside></div>`;
   const qi = p.qi, ri = p.ri, pi = p.pi;
   const cols = [];
-  for (let j = 0; j < nc; j++) { const h = String((g[hr] || [])[j] ?? ''); cols.push({ w: j === ri ? 380 : j === pi ? 220 : /item/i.test(h) ? 50 : /q'?ty/i.test(h) ? 50 : 96, al: (j === qi || /item/i.test(h)) ? 'r' : '' }); }
-  cols.push({ w: 66, al: 'r', ext: true, tip: 'rnd.eb.refcnt' }, { w: 150, ext: true, tip: 'rnd.eb.cls' });
+  for (let j = 0; j < nc; j++) { const h = String((g[hr] || [])[j] ?? ''); cols.push({ w: j === ri ? 220 : j === pi ? 180 : /item/i.test(h) ? 50 : /q'?ty/i.test(h) ? 50 : 86, al: (j === qi || /item/i.test(h)) ? 'r' : '' }); }
+  cols.push({ w: 200, ext: true, tip: 'rnd.eb.cls' });
   const pre = [];
   for (let i = 0; i <= hr; i++) {
     const row = g[i];
-    if (i === hr) pre.push({ cls: '', cells: [...row.map((v, j) => ({ v, tip: 'eb.h.' + String(v).toLowerCase().replace(/[^a-z]/g, '') })), { v: '참조 수', cls: 'xt', tip: 'rnd.eb.refcnt' }, { v: '분류(모델 제안)', cls: 'xt', tip: 'rnd.eb.cls' }] });
-    else pre.push({ cls: 'title', cells: [...overflowCells(row, nc, 'l'), { v: '', cls: 'xt' }, { v: '', cls: 'xt' }] });
+    if (i === hr) pre.push({ cls: '', cells: [...row.map((v, j) => ({ v, tip: 'eb.h.' + String(v).toLowerCase().replace(/[^a-z]/g, '') })), { v: 'Part 표기 방식', cls: 'xt', tip: 'rnd.eb.cls' }] });
+    else pre.push({ cls: 'title', cells: [...overflowCells(row, nc, 'l'), { v: '', cls: 'xt' }] });
   }
   const rows = g.slice(hr + 1).map((r, k) => ({ r, n: hr + 2 + k }));
   new XGrid($('#g-ebom', b), {
@@ -3249,11 +3305,15 @@ function drawStep2(b) {
     rowNo: x => x.n,
     rowCls: x => typeof x.r[0] === 'number' ? '' : (x.r.some(v => v !== '') ? 'm-grp' : ''),
     cell: (x, ci) => {
-      if (ci < nc) { const v = x.r[ci]; return { v, cls: typeof v === 'number' ? 'r' : '' }; }
+      if (ci < nc) {
+        const v = x.r[ci];
+        // Q'ty와 Reference의 참조부호 개수가 다르면 Q'ty 칸을 파란 굵은 글자로 표시한다(별도 '참조 수' 열은 두지 않는다. IMP-04)
+        if (ci === qi && typeof x.r[0] === 'number' && refCount(x.r[ri]) !== +v) return { v, cls: 'r cc', tip: 'rnd.eb.qtymis' };
+        return { v, cls: typeof v === 'number' ? 'r' : '' };
+      }
       if (typeof x.r[0] !== 'number') return { v: '' };
-      if (ci === nc) { const n = refCount(x.r[ri]); const bad = n !== +x.r[qi]; return { v: n, cls: bad ? 'cc' : 'muted' }; }
       const c = classifyPart(x.r[pi]);
-      const cl = c[0] === '미실장' ? 'st-nc' : c[0] === '비구매' ? 'st-m' : c[0] === '사양 표기' ? 'st-rec' : 'st-struct';
+      const cl = c[0] === '미실장' ? 'st-nc' : c[0] === '비구매' ? 'st-m' : c[0] === '사양으로 표기' ? 'st-rec' : 'st-struct';
       return { html: `<span class="st ${cl}">${c[0]}</span> <span class="muted">${esc(c[1])}</span>` };
     },
     raw: (x, ci) => ci < nc ? x.r[ci] : '',
@@ -3400,7 +3460,8 @@ function mRows() {
 }
 function mCols() {
   const W = [40, 96, 180, 200, 62, 60, 60, 94, 44, 132, 170, 270, 62, 62, 58, 62, 70, 58, 80, 58, 94, 430];
-  const cols = W.map((w, i) => ({ w }));
+  // No(A)는 표의 행 번호와 같아 숨기고, 자품명(K)은 왼쪽 MPN 열로 옮겼다. 열 글자는 엑셀 그대로다
+  const cols = W.map((w, i) => ({ w, hide: i === 0 || i === 10 }));
   if (R.showExt) cols.push({ w: 78, al: 'r', ext: true, tip: 'ext.stock' }, { w: 120, ext: true, tip: 'ext.used' });
   return cols;
 }
@@ -3410,11 +3471,29 @@ function mPre() {
   return [{ cells }];
 }
 function hdrKey(head, i) { const n = head[i]; return 'h:' + n + ((n === '규격' || n === '재고단위') && head.indexOf(n) === i ? 'p' : ''); }
+/** 판정 근거: 이 행의 판정이 맞추기 순서의 어디에서 나왔나 → [분류, 설명] */
+function whyOf(m) {
+  const it = INV.get(String(m.c[9])), r = recOf(m), n = r ? r.c.length : 0, s = recSel(m);
+  if (m.del) return ['삭제 표시', '다음 개정에서 빠진다'];
+  if (m.added) return ['연구소 추가', 'M-BOM 전용 행(L4)'];
+  if (m.kind === 'struct') return ['구조 행', '제품 → 반제품 · 생산관리가 확정'];
+  if (m.nc) return ['미실장(NC)', '필요수량 0 · 소요 제외'];
+  if (m.kind === 'reuse') return reuse0(m) ? ['재고 0 · 사용 이력', '기존 코드 재구매' + (n ? ` · 대체 후보 ${n}건(AVL)` : '')] : ['재고 보유', `가용 ${fmt(avail(it))} · 기존 코드 재사용`];
+  if (m.absorb) return ['사내 동등품 흡수', `${m.absorb.code}로 바꾸면 신규 발번 없음`];
+  if (n) return ['AVL 등록 제품', s ? `선택: ${recSelText(m)}` : `재고 없음 · 후보 ${n}건 중 선택`];
+  if (m.kind === 'hold') return ['품번 미확정', '발번 보류 · 확인 요청'];
+  return ['신규 품목', '재고·AVL 후보 없음 → 신규 발번'];
+}
 function mLead() {
-  const L = [{ label: '판정', letter: '판정', w: 70, tip: 'lead.st', cell: m => ({ html: m.del ? '<span class="st st-del" data-tip="st.del">삭제</span>' : m.added ? '<span class="st st-new" data-tip="st.add">추가</span>' : stTag(m.st), cls: 'nost' }), raw: m => `다봄 판정: ${m.del ? '삭제 표시' : ST_LABEL[m.st]}` }];
-  L.push({ label: '카탈로그 추천 (AVL)', letter: '추천', w: 140, tip: 'lead.cat', cell: m => ({ html: m.del ? '' : recCell(m), cls: 'nost' }),
-    raw: m => { const r = recOf(m); if (r) return `거래처 카탈로그 후보 ${r.c.length}건 · ${recSel(m) ? '선택: ' + recSelText(m) : '선택 대기'}`; const b = recBuy(m); return b ? `재구매 경로: 거래처 카탈로그에 같은 형명 ${b.v} ${b.pn}` : ''; } });
-  if (R.showRaw) L.push({ label: 'E-BOM 원문 (Part)', letter: '원문', w: 168, tip: 'lead.raw', cell: m => ({ html: m.e ? `<span class="muted">#${m.e[0]}</span> ${esc(m.e[3])}` : `<span class="muted">${m.kind === 'struct' ? '(구조 행 · 다봄 생성)' : m.added ? '(연구소 추가 행)' : '(M-BOM 전용 행 · L4)'}</span>`, cls: 'nost' }), raw: m => m.e ? `E-BOM Item ${m.e[0]} · Q'ty ${m.e[1]} · ${m.e[2]} · ${m.e[3]}` : '원문 없음' });
+  const L = [{ label: '판정', letter: '판정', w: 60, tip: 'lead.st', cell: m => ({ html: m.del ? '<span class="st st-del" data-tip="st.del">삭제</span>' : m.added ? '<span class="st st-new" data-tip="st.add">추가</span>' : stTag(m.st), cls: 'nost' }), raw: m => `다봄 판정: ${m.del ? '삭제 표시' : ST_LABEL[m.st]}` }];
+  L.push({ label: '판정 근거', letter: '근거', w: 196, tip: 'lead.why', cell: m => { const w = whyOf(m); return { html: `<span class="wk">${esc(w[0])}</span> <span class="muted">${esc(w[1])}</span>`, cls: 'nost' }; },
+    raw: m => { const w = whyOf(m), ex = m.kind === 'struct' || m.del ? [] : uniq(m.codes).filter(x => /^S0-(검토|추정|정규화|중복|표준품)$/.test(x)).map(x => codeExplain(x)); return `${w[0]} · ${w[1]}${ex.length ? ' / ' + ex.join(' / ') : ''}`; } });
+  L.push({ label: 'MPN', letter: 'MPN', w: 178, edit: 10, tip: 'lead.mpn',
+    cell: m => { const v = m.c[10], ph = v === '-' || String(v).startsWith('(미결'); return { html: esc(v), cls: (ph ? 'phd ' : '') + (m.ed.has(10) ? 'ed' : ''), tip: m.ed.has(10) ? 'ed.cell' : null }; },
+    raw: m => m.c[10] });
+  L.push({ label: '추천 MPN (AVL)', letter: '추천', w: 200, fix: false, tip: 'lead.cat', cell: m => ({ html: m.del ? '' : recCell(m), cls: 'nost' }),
+    raw: m => { const r = recOf(m); if (r) return `거래처 카탈로그 후보 ${r.c.length}건 · 1순위 ${recName(r.c[0])} · ${recSel(m) ? '선택: ' + recSelText(m) : '선택 대기'}`; const b = recBuy(m); return b ? `재구매 경로: 거래처 카탈로그에 같은 형명 ${b.v} ${b.pn}` : ''; } });
+  if (R.showRaw) L.push({ label: 'E-BOM 원문 (Part)', letter: '원문', w: 168, fix: false, tip: 'lead.raw', cell: m => ({ html: m.e ? `<span class="muted">#${m.e[0]}</span> ${esc(m.e[3])}` : `<span class="muted">${m.kind === 'struct' ? '(구조 행 · 다봄 생성)' : m.added ? '(연구소 추가 행)' : '(M-BOM 전용 행 · L4)'}</span>`, cls: 'nost' }), raw: m => m.e ? `E-BOM Item ${m.e[0]} · Q'ty ${m.e[1]} · ${m.e[2]} · ${m.e[3]}` : '원문 없음' });
   return L;
 }
 function drawM() {
@@ -3436,7 +3515,7 @@ function drawM() {
     onSelect: m => { R.sel = R.M.indexOf(m); renderRndSide(m); },
     tabs: [{ id: 'm', label: 'M-BOM(1차)', sub: 'S0 초안', on: true, tip: 'rnd.tab.m' }, { id: 'h', label: '개정이력', fut: false, tip: 'rnd.tab.h' }, { id: 'c', label: 'ERP코드 발번내역', tip: 'rnd.tab.c' }],
     onTab: id => { if (id === 'h') showRndHistory(); else if (id === 'c') showRndCodes(); },
-    status: () => { const n = R.M.filter(m => m.ed.size).length; return `<span>수정한 행 <b>${n}</b></span><span>셀 두 번 누르기 · Enter · F2 = 수정</span>`; },
+    status: () => { const n = R.M.filter(m => m.ed.size).length; return `<span>수정한 행 <b>${n}</b></span><span>셀 두 번 누르기 · Enter · F2 = 수정</span><span>A·K열은 왼쪽 열로 옮겼다</span>`; },
   };
   if (!GRID_M || !document.body.contains(GRID_M.el)) GRID_M = new XGrid(host, opts);
   else GRID_M.set(opts, true);
@@ -3482,7 +3561,7 @@ ACT['rnd.add'] = () => {
   M.push(m); R.undo.push({ type: 'add', m });
   R.log.unshift({ t: nowStr(), seq, col: '행 전체', before: '', after: 'M-BOM 전용 행 추가', type: '추가', reason: 'CR-09' });
   R.filter = 'all'; R.q = ''; drawImport();
-  setTimeout(() => { if (GRID_M) { const r = GRID_M.o.rows.indexOf(m); GRID_M.select(r, '10'); GRID_M.edit(r, '10'); } }, 50);
+  setTimeout(() => { if (GRID_M) { const r = GRID_M.o.rows.indexOf(m); GRID_M.select(r, 'L2'); GRID_M.edit(r, 'L2'); } }, 50);
   toast('M-BOM 전용 행을 더했다(L4)', '솔더 페이스트·방열 패드처럼 E-BOM에 없는 공정 부자재를 넣는다. 자품명부터 입력한다.');
 };
 ACT['rnd.del'] = () => {
@@ -4984,7 +5063,7 @@ function drawNew(list) {
   const head = ['ERP 코드(제안)', 'MPN', '규격', '발번 근거', '충돌 검사', '거래처 카탈로그', '대상 행', '상태'];
   const cm = x => x.rows.find(m => recOf(m));
   new XGrid($('#g-pur'), {
-    label: '신규 품목 등록 요청', cols: [{ w: 112 }, { w: 180 }, { w: 300 }, { w: 330 }, { w: 190 }, { w: 170 }, { w: 60, al: 'r' }, { w: 84 }],
+    label: '신규 품목 등록 요청', cols: [{ w: 112 }, { w: 180 }, { w: 300 }, { w: 330 }, { w: 190 }, { w: 230 }, { w: 60, al: 'r' }, { w: 84 }],
     pre: [{ cells: head.map(v => ({ v, tip: v === '거래처 카탈로그' ? 'mp.new.cat' : 'mp.new.h' })) }], freeze: [0], rows: list, height: 'calc(100vh - 360px)',
     rowCls: x => MP.appr[x.code] ? 'm-dim' : '',
     cell: (x, ci) => { const col = /동일 본체/.test(x.basis); return [{ v: x.code, cls: 'code' }, { v: x.mpn }, { v: x.spec }, { v: x.basis.split(' · ')[0] }, { v: col ? '같은 본체 있음 → 접미로 구분' : '충돌 없음', cls: col ? 'cc' : '' }, cm(x) ? { html: recCell(cm(x)) } : { v: '—', cls: 'phd' }, { v: x.rows.length }, { html: MP.appr[x.code] ? `<span class="st ${MP.appr[x.code] === '승인' ? 'st-ok' : 'st-nc'}">${MP.appr[x.code]}</span>` : '<span class="st st-open">승인 대기</span>' }][ci]; },
@@ -5007,7 +5086,7 @@ ACT['mp.appr'] = el => { const x = MP.psel; if (!x || !x.code) return; MP.appr[x
 function drawRfq(list) {
   const head = ['순번', '자품번', '품목(MPN)', '규격', '대당 수량', '견적 사유', '후보·추정 제조사', '거래처 카탈로그', '견적 상태'];
   new XGrid($('#g-pur'), {
-    label: '견적 필요 품목', cols: [{ w: 48, al: 'r' }, { w: 112 }, { w: 180 }, { w: 300 }, { w: 70, al: 'r' }, { w: 200 }, { w: 170 }, { w: 150 }, { w: 90 }],
+    label: '견적 필요 품목', cols: [{ w: 48, al: 'r' }, { w: 112 }, { w: 180 }, { w: 300 }, { w: 70, al: 'r' }, { w: 200 }, { w: 170 }, { w: 230 }, { w: 90 }],
     pre: [{ cells: head.map(v => ({ v, tip: v === '거래처 카탈로그' ? 'mp.new.cat' : 'mp.rfq.h' })) }], freeze: [0], rows: list, height: 'calc(100vh - 360px)',
     onSelect: m => rfqSide(m),
     cell: (m, ci) => { const it = INV.get(m.c[9]); const why = m.st === 'open' ? '미결 · 품번·제조사 확정' : m.codes.includes('S0-추정') ? '제조사 추정 확인' : (m.kind === 'reuse' && reuse0(m)) ? `재구매 · 사용 이력 품목(재고 0)${it && it.moq ? ` · MOQ ${fmt(it.moq)}` : ''}${recOf(m) ? ` · 대체 후보 ${recOf(m).c.length}건` : ''}` : '신규 품목 · 단가·리드타임'; const cs = recSel(m), cr = recOf(m); const mk = (cs && cs.k >= 0 ? `${cr.c[cs.k].v} (${recR0(m) ? '대체' : '카탈로그'} 선택)` : '') || (it && it.maker) || (m.c[10] && m.c[10] !== '(미결)' ? (DATA.inventory.find(r => r[1] === m.c[10]) || [])[4] : '') || ''; return [{ v: m.c[8] }, { v: m.c[9], cls: String(m.c[9]).includes('보류') ? 'phd' : 'code' }, { v: m.c[10] }, { v: m.c[11] }, { v: m.c[13] }, { v: why }, { v: mk || '(확인 필요)', cls: mk ? '' : 'phd' }, recCell(m) ? { html: recCell(m) } : { v: '—', cls: 'phd' }, { html: '<span class="st st-m">미요청</span>' }][ci]; },
