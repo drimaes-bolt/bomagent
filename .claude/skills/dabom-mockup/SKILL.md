@@ -11,7 +11,7 @@ description: 다봄 시연 목업(briefing/DaBOM_recommend_20261203.html 등 단
 
 | 파일 | 성격 |
 |---|---|
-| `briefing/DaBOM_recommend_20261203.html` | **현재 기준 판(추천 판).** AVL 판을 복사해 M-BOM 변환에 거래처 카탈로그(AVL) 추천을 넣었다. `DATA.mbom.cat`(재고 없는 신규 발번·보류 행과 재고 0 사용 이력 행마다 후보 최대 5건, `tools/avl_db/match_mbom.py` 결과)과 비고 `[S0-카탈로그]`, 연구소 검토 표의 '카탈로그 추천' 열과 고르는 창(후보 · 해당 없음), 맞추기 막대의 '거래처 카탈로그 후보' 칸, 자재/구매 신규 품목·견적 목록 연결. 코드는 3장 아래 "추천 판에서 더한 장치". 근거 DEC-24 [제안], MAT-15 |
+| `briefing/DaBOM_recommend_20261203.html` | **현재 기준 판(추천 판).** AVL 판을 복사해 M-BOM 변환에 거래처 카탈로그(AVL) 추천을 넣었다. `DATA.mbom.cat`(재고 없는 신규 발번·보류 행과 재고 0 사용 이력 행마다 후보 최대 5건, `tools/avl_db/match_mbom.py` 결과)과 비고 `[S0-카탈로그]`, 연구소 검토 표의 '카탈로그 추천' 열과 고르는 창(후보 · 해당 없음), 맞추기 막대의 '거래처 카탈로그 후보' 칸, 자재/구매 신규 품목·견적 목록 연결. E-BOM 가져오기 화면의 시연 파일 다운로드 단추(`DEMO_EBOM_URL`, `demoFileHTML`)도 이 판에서 더했다. 코드는 3장 아래 "추천 판에서 더한 장치". 근거 DEC-24 [제안], MAT-15 |
 | `briefing/DaBOM_avl_20261127.html` | 이전 기준 판(AVL 판). 고치지 않는다. 뿌리 판을 복사해 `DATA.avl`(AVL 제조사와 개별 제품 198,462행, HTML 약 23MB, gzip 2.8MB)과 기준정보 동작 화면 `mdm/avl`을 더했다. 거래처 카탈로그 `mp/catalog`(카탈로그 제품 탭)와 연구소 검색 `rnd/search`(거래처 카탈로그 탭)도 같은 제품 표(`avlBrowser`)를 쓴다. 옛 [가상] `DATA.catalog`는 없앴다. 코드는 3장 아래 "AVL 판에서 더한 장치"에 정리했다. 근거 DEC-19, MDM-10, MAT-14 |
 | `briefing/DaBOM_root_20261124.html` | 이전 기준 판(뿌리 판). 진입 화면에 "시작도 뿌리도 BOM이다"와 뿌리·줄기·가지 지도(`BOM_ROOT`·`TRUNK`·`renderLanding`), 미리보기 화면의 `FUT_BOM` 띠. 근거 DEC-18. 고치지 않는다 |
 | `briefing/DaBOM_expand_20261123.html` | 그 이전 판(확장 판). taste-skill 판을 복사해 재고(Inventory.xlsx)·사용 이력·분류 필터·거래처 카탈로그·미리보기 부서(생산기술·회계·품질·기준정보)를 더했다. 근거 docs/14. 고치지 않는다 |
@@ -19,7 +19,7 @@ description: 다봄 시연 목업(briefing/DaBOM_recommend_20261203.html 등 단
 | `briefing/DaBOM_taste_skill_20261021.html` | 더 이전 기준 판. taste-skill 규칙으로 화면 구성을 다시 정한 판. 고치지 않는다 |
 | `briefing/DaBOM_20261020.html` | 그 이전 판(v0.1.1). 고치지 않는다 |
 | `briefing/DaBOM_plan_board_20261123.html` | 목업이 아니라 기획 현황판. `tools/build_plan_board.py`가 docs/에서 만든다. 목업 진입 화면 아래 안내문에서 링크한다 |
-| 루트 `SS_SKPRT_EBOM.xlsx` | 연구소 화면 Import에서 고르는 시연 입력(KK16 E-BOM). 다른 PC 시연 때 HTML과 한 폴더에 둔다 |
+| 루트 `SS_SKPRT_EBOM.xlsx` | 연구소 화면 Import에서 고르는 시연 입력(KK16 E-BOM). 다른 PC 시연 때 HTML과 한 폴더에 둔다. 없으면 Import 화면의 '다운로드' 단추(`DEMO_EBOM_URL`, 공유 드라이브 직접 내려받기, 같은 파일)로 받는다 |
 | 루트 `SS_SKPRT_MBOM.xlsx` | 변환 결과로 보여 주는 KK16 M-BOM 1차([가상]). `DATA.mbom`의 원본 |
 | 루트 `Inventory.xlsx` · `PartHistory.xlsx` | `DATA.inventory`의 원본(재고 1,048 · 사용 이력 356). 2025 기말 실제 품목의 단가는 넣지 않고 [가상] 단가를 쓴다 |
 
